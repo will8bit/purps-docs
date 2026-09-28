@@ -41,7 +41,8 @@
             "pages": [
               "index",
               "guides/signing",
-              "guides/errors-and-limits"
+              "guides/errors-and-limits",
+              "guides/reading-data"
             ],
             "icon": "rocket"
           },

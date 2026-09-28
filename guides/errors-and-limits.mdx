@@ -45,7 +45,7 @@ A free key from [helius.dev](https://www.helius.dev) is enough. Without the head
 
 ## Rate limits
 
-Limits are per address (IPv6: per /64 block) and per endpoint, in one-minute windows. Every answer from the API itself says what the limit is (the `503` while paused and the `410` on old v1 addresses carry no limit headers):
+Limits are per address (IPv6: per /64 block) and per endpoint, in one-minute windows. [Reading data well](/guides/reading-data) says how to stay under them without trying. Every answer from the API itself says what the limit is (the `503` while paused and the `410` on old v1 addresses carry no limit headers):
 
 ```
 RateLimit-Limit: 60

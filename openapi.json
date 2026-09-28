@@ -52,7 +52,7 @@
         ],
         "operationId": "listCoins",
         "summary": "List coins",
-        "description": "Every visible coin on the platform, one page at a time, with market data. It's the same list as the /coins page, in the same order. Fifty a page at most; to get every coin's identity in one call, use /index instead of paging. An unknown parameter or value is a 400, not a silent default.",
+        "description": "Every visible coin on the platform, one page at a time, with market data. It's the same list as the /coins page, in the same order. Fifty a page at most; to get every coin's identity in one call, use /index instead of paging. An unknown parameter or value is a 400, not a silent default. Cached 10 seconds at the edge: polling faster returns the same answer, and repeats inside the window don't count against your limit.",
         "parameters": [
           {
             "name": "sort",
@@ -270,7 +270,7 @@
         ],
         "operationId": "getCoin",
         "summary": "One coin",
-        "description": "Everything the coin page shows: identity, market cap, holders, links, the strategy it runs, its books, open perp positions, the last 40 events on its timeline and its launch if it came from purps.lol.",
+        "description": "Everything the coin page shows: identity, market cap, holders, links, the strategy it runs, its books, open perp positions, the last 40 events on its timeline and its launch if it came from purps.lol. Cached 5 seconds at the edge: polling faster returns the same answer, and repeats inside the window don't count against your limit.",
         "parameters": [
           {
             "name": "mint",
@@ -337,7 +337,7 @@
         ],
         "operationId": "listIndex",
         "summary": "Flat index",
-        "description": "The newest 500 coins' identities in one list, no market data. For indexers and agents that want the set in one call.",
+        "description": "The newest 500 coins' identities in one list, no market data. For indexers and agents that want the set in one call. Cached 60 seconds at the edge: polling faster returns the same answer, and repeats inside the window don't count against your limit.",
         "x-rate-limit": "60 a minute",
         "x-cache": "60 seconds",
         "x-example": "/index",
@@ -386,7 +386,7 @@
         ],
         "operationId": "searchCoins",
         "summary": "Search",
-        "description": "Find coins by ticker, name or the start of a mint address. Up to 8 hits, best first.",
+        "description": "Find coins by ticker, name or the start of a mint address. Up to 8 hits, best first. Cached 10 seconds at the edge: polling faster returns the same answer, and repeats inside the window don't count against your limit.",
         "parameters": [
           {
             "name": "q",
@@ -456,7 +456,7 @@
         ],
         "operationId": "listLaunches",
         "summary": "Coins launched on purps.lol",
-        "description": "Coins launched on purps.lol, newest first, with curve progress, what they raised and what they have paid holders. Filter by status, curve, pair or creator; page with limit and offset. The `X-Total-Count` response header carries the size of the whole filtered set. An unknown parameter or value is a 400, not a silent default.",
+        "description": "Coins launched on purps.lol, newest first, with curve progress, what they raised and what they have paid holders. Filter by status, curve, pair or creator; page with limit and offset. The `X-Total-Count` response header carries the size of the whole filtered set. An unknown parameter or value is a 400, not a silent default. Cached 5 seconds at the edge: polling faster returns the same answer, and repeats inside the window don't count against your limit.",
         "parameters": [
           {
             "name": "status",
@@ -693,7 +693,7 @@
         ],
         "operationId": "listMarkets",
         "summary": "Perp markets",
-        "description": "The perpetual futures markets a strategy can hold, with each one's leverage cap. A strategy's markets (`markets` or `legs` in the short form, `perpLegs` in the full config) must be names from this list and stay within the cap.",
+        "description": "The perpetual futures markets a strategy can hold, with each one's leverage cap. A strategy's markets (`markets` or `legs` in the short form, `perpLegs` in the full config) must be names from this list and stay within the cap. Cached 30 seconds at the edge: polling faster returns the same answer, and repeats inside the window don't count against your limit.",
         "x-rate-limit": "60 a minute",
         "x-cache": "30 seconds",
         "x-example": "/markets",
@@ -742,7 +742,7 @@
         ],
         "operationId": "listPairs",
         "summary": "Launch pairs",
-        "description": "The tokens a new coin can be paired with, per launchpad: `purps` for purps.lol, `pumpfun` for pump.fun, `pons` for Pons. A launch names one of these as its quote.",
+        "description": "The tokens a new coin can be paired with, per launchpad: `purps` for purps.lol, `pumpfun` for pump.fun, `pons` for Pons. A launch names one of these as its quote. Cached 60 seconds at the edge: polling faster returns the same answer, and repeats inside the window don't count against your limit.",
         "x-rate-limit": "60 a minute",
         "x-cache": "60 seconds",
         "x-example": "/pairs",
@@ -788,7 +788,7 @@
         ],
         "operationId": "getLaunchOptions",
         "summary": "Launch options",
-        "description": "Everything the create page knows before a launch is built, launchpad by launchpad (purps.lol, pump.fun, Pons): who may launch there right now, where its pairs are listed, which fee presets it takes, its fee terms, and what holders can be paid in. Plus the three strategy presets exactly as the site turns them into a config, and the airdrop-only config. You don't need to copy those: naming a preset in a strategy's short form (`{ preset: \"balanced\", markets: [\"ETH\"] }`) expands to the same config. Read this once, then pick a pair from /pairs and markets from /markets.",
+        "description": "Everything the create page knows before a launch is built, launchpad by launchpad (purps.lol, pump.fun, Pons): who may launch there right now, where its pairs are listed, which fee presets it takes, its fee terms, and what holders can be paid in. Plus the three strategy presets exactly as the site turns them into a config, and the airdrop-only config. You don't need to copy those: naming a preset in a strategy's short form (`{ preset: \"balanced\", markets: [\"ETH\"] }`) expands to the same config. Read this once, then pick a pair from /pairs and markets from /markets. Cached 10 seconds at the edge: polling faster returns the same answer, and repeats inside the window don't count against your limit.",
         "x-rate-limit": "60 a minute",
         "x-cache": "10 seconds",
         "x-flow": "launch-solana",
@@ -835,7 +835,7 @@
         ],
         "operationId": "getLaunch",
         "summary": "Launch status",
-        "description": "Where a launch is: `pending` until its pool is seen on chain, then `live`, `migrated` once it graduates, or `failed` if it never landed. Poll this after sending.",
+        "description": "Where a launch is: `pending` until its pool is seen on chain, then `live`, `migrated` once it graduates, or `failed` if it never landed. Poll this after sending. Cached 3 seconds at the edge: polling faster returns the same answer, and repeats inside the window don't count against your limit.",
         "parameters": [
           {
             "name": "mint",
@@ -1118,7 +1118,7 @@
         ],
         "operationId": "getRedirect",
         "summary": "Check a pump.fun coin",
-        "description": "Whether a pump.fun coin's creator fees already point at its PURPS wallet, who its creator is, and whether it's registered here. `feeWallet` is the address its fees must go to. After a launch built with `strategy`, `registered` turns true once we've attached it. On top of the per-address limit, 40 different coins a minute across every caller; past that it's a 429 for a moment.",
+        "description": "Whether a pump.fun coin's creator fees already point at its PURPS wallet, who its creator is, and whether it's registered here. `feeWallet` is the address its fees must go to. After a launch built with `strategy`, `registered` turns true once we've attached it. On top of the per-address limit, 40 different coins a minute across every caller; past that it's a 429 for a moment. Cached 30 seconds at the edge: polling faster returns the same answer, and repeats inside the window don't count against your limit.",
         "parameters": [
           {
             "name": "mint",
@@ -1604,7 +1604,7 @@
         ],
         "operationId": "getPonsAsset",
         "summary": "Check a Pons payout asset",
-        "description": "Whether a Robinhood Chain token can be paid out to a Pons coin's holders, the way the create page checks a token pasted in by address: it must have a real Uniswap pool. Use the returned `address` as `payoutMint` in a Robinhood Chain strategy. The catalogue assets are in /pairs under `pons` with `payable`. ETH itself is the pair, never a payout asset: the zero address is a 404.",
+        "description": "Whether a Robinhood Chain token can be paid out to a Pons coin's holders, the way the create page checks a token pasted in by address: it must have a real Uniswap pool. Use the returned `address` as `payoutMint` in a Robinhood Chain strategy. The catalogue assets are in /pairs under `pons` with `payable`. ETH itself is the pair, never a payout asset: the zero address is a 404. Cached 60 seconds at the edge: polling faster returns the same answer, and repeats inside the window don't count against your limit.",
         "parameters": [
           {
             "name": "address",
@@ -2092,7 +2092,7 @@
         ],
         "operationId": "getAuthority",
         "summary": "Where creator authority stands",
-        "description": "Whether a coin can be steered from outside at all, whether authority is off, on or frozen, who holds it, whether a request is waiting for review, the cooldowns and margin hold running now, and the platform's limits (leverage cap, actions a day, cooldown length, market depth floors, note length). Read it before preparing a change. Nothing here says whether any wallet is a platform admin.",
+        "description": "Whether a coin can be steered from outside at all, whether authority is off, on or frozen, who holds it, whether a request is waiting for review, the cooldowns and margin hold running now, and the platform's limits (leverage cap, actions a day, cooldown length, market depth floors, note length). Read it before preparing a change. Nothing here says whether any wallet is a platform admin. Cached 3 seconds at the edge: polling faster returns the same answer, and repeats inside the window don't count against your limit.",
         "parameters": [
           {
             "name": "mint",
@@ -2170,7 +2170,7 @@
         ],
         "operationId": "listChanges",
         "summary": "The Changes log",
-        "description": "Every strategy change and position action on the coin, by its owner or an admin, newest first: the coin page's Changes tab. A queued action moves to `done` or `failed` once the engine reports back. An admin's wallet is never named.",
+        "description": "Every strategy change and position action on the coin, by its owner or an admin, newest first: the coin page's Changes tab. A queued action moves to `done` or `failed` once the engine reports back. An admin's wallet is never named. Cached 5 seconds at the edge: polling faster returns the same answer, and repeats inside the window don't count against your limit.",
         "parameters": [
           {
             "name": "mint",
@@ -2603,7 +2603,7 @@
         ],
         "operationId": "getTransaction",
         "summary": "Transaction status",
-        "description": "Whether a Solana transaction has confirmed or failed on chain: one you relayed through us, or one you sent yourself.",
+        "description": "Whether a Solana transaction has confirmed or failed on chain: one you relayed through us, or one you sent yourself. Cached 2 seconds at the edge: polling faster returns the same answer, and repeats inside the window don't count against your limit.",
         "parameters": [
           {
             "name": "signature",
