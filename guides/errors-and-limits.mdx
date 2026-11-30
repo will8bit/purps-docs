@@ -20,7 +20,7 @@ A `429` from the per-minute limiter and the paused `503` also carry `retryAfterS
 | `helius_key_required` | `401` | This call reads Solana on your own Helius key and none was sent. Add `X-Helius-Key`. | no |
 | `helius_key_rejected` | `401` | Helius refused the key you sent as `X-Helius-Key`. | no |
 | `forbidden` | `403` | The wallet can't do this yet, or the feature isn't open. | no |
-| `blocked` | `403` | This address is blocked. | no |
+| `blocked` | `403` | This address is blocked, by us or for 24 hours by the limiter. See [Rate limits](#rate-limits). | no |
 | `not_found` | `404` | The coin or launch doesn't exist. | no |
 | `conflict` | `409` | The action doesn't fit the coin's state. | no |
 | `gone` | `410` | An old `/api/v1` write address. Use `/api/v2`; v1 reads still answer. | no |
@@ -93,6 +93,10 @@ Cached reads leave those two out on purpose: an edge cache would otherwise hand 
 | `GET /transactions/{signature}` (your Helius key) | 120 a minute | yes, 2 seconds |
 
 Hourly budgets sit on top of the per-minute limits, and their `429` says so in the message. Launch builds: 8 an hour per wallet, 20 an hour per address, 240 an hour site-wide, on purps.lol and on pump.fun each; a new fee level on purps.lol needs its own on-chain setup and is allowed 2 an hour per address and 6 an hour site-wide. Fetching a logo by `imageUrl`: 20 an hour per address, 200 an hour site-wide; when that runs out the build asks for `image` as a data URL instead, which is never budgeted. Pons: 10 launch builds and 20 registrations an hour per wallet. Creator authority: 60 actions, 30 strategy changes, 10 requests and 20 handovers an hour per address, plus a per-coin count of position actions a day and a cooldown after each change; the limit and the running cooldowns are on `GET /coins/{mint}/authority`.
+
+Two ceilings sit across every endpoint together: 180 calls a minute per address, and 40 a minute for calls that aren't a `GET`. A raised limit raises these too.
+
+Reading data never gets you blocked, however many errors or `429`s you collect; the limiter just answers `429` until you slow down. The one automatic block is for probing: failed write calls spread across many different write endpoints inside ten minutes, or being refused on several coins that aren't yours. That address answers `403` with code `blocked` for 24 hours, then the block lifts by itself. Getting one endpoint wrong over and over while you build is not it. If it ever catches you, the message says how to get it lifted.
 
 ## Need more?
 
