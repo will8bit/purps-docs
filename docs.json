@@ -180,6 +180,11 @@
   "icons": {
     "library": "lucide"
   },
+  "seo": {
+    "metatags": {
+      "canonical": "https://docs.purps.co"
+    }
+  },
   "redirects": [
     {
       "source": "/guides/launch-pons",
