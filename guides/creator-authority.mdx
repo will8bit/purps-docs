@@ -5,7 +5,7 @@ description: "Steer a coin you own. Every move signed by your wallet and shown t
 icon: "shield-check"
 ---
 
-Creator authority lets the wallet that owns a purps.lol coin act on its positions, change its strategy, or hand the coin on. The owner is whoever holds the coin's creator rewards: the launching wallet until a handover, then whoever it was handed to. That wallet signs every move, and every move goes on the coin's Changes tab with the reason you give.
+Creator authority lets the wallet that owns a purps.co coin act on its positions, change its strategy, or hand the coin on. The owner is whoever holds the coin's creator rewards: the launching wallet until a handover, then whoever it was handed to. That wallet signs every move, and every move goes on the coin's Changes tab with the reason you give.
 
 Money never leaves the coin here. A close or trim either parks the freed margin on the exchange for a re-entry or sends it home through the coin's normal road, where the platform's cut and the creator's share of a realised win are taken as usual. The strategy's split and the holder payouts carry on as before.
 
@@ -13,7 +13,7 @@ Money never leaves the coin here. A close or trim either parks the freed margin 
 
 `GET /coins/{mint}/authority` tells you where things stand:
 
-- `available`: whether the coin can be steered from outside at all. It must be a purps.lol launch with a strategy wired, and not the flagship ($PURPS itself). `reason` says why not.
+- `available`: whether the coin can be steered from outside at all. It must be a purps.co launch with a strategy wired, and not the flagship ($PURPS itself). `reason` says why not.
 - `state`: `on` while the owner may steer it (chosen at launch while authority was open, or turned on after a request), `off` otherwise, `frozen` when an admin has stopped everyone.
 - `owner`: the wallet that must sign.
 - `limits`: the most leverage an owner may set, how many position actions a coin gets a day, how long each change cools down, the depth a market must have before the coin can be moved into it, and the note length.
@@ -71,7 +71,7 @@ There's a full code example on the [signing page](/guides/signing#creator-author
 And the message that comes back to sign, give or take the numbers:
 
 ```
-purps.lol wants to act on one of this coin's positions.
+purps.co wants to act on one of this coin's positions.
 mint:…
 nonce:api.1758700000.…
 does:set ETH to 2x by selling or buying part of it
@@ -87,7 +87,7 @@ ts:1758700000
 | `400` | The action, config, note or wallet is malformed. The reason names the field. |
 | `401` | The signature isn't from the wallet named, `ts`, `nonce` or `signature` is missing, the nonce was issued for another wallet or action, or five minutes passed. Call prepare again. |
 | `403` | Authority isn't on for this coin, the flagship, a request while authority is closed to new coins, or a strategy that would pay holders while holder payouts are off. |
-| `404` | Not a purps.lol coin, or no strategy wired yet. |
+| `404` | Not a purps.co coin, or no strategy wired yet. |
 | `409` | The coin isn't live, the market already has an action running, nothing changed, the signature was already used, the owner or strategy changed while you were signing, the request doesn't fit (already on, already waiting, chosen at launch, or from an admin), or the handover names the current holder. |
 | `422` | A money check said no: too much leverage, a market too thin, not enough in the reserve, a position too large for the market, a builder-exchange market, a take-profit under 5%, a buyback share below what the coin launched with, a paying coin switching to burn, or a handover to a wallet that may not receive rewards. The reason says which. |
 | `423` | Authority on this coin is frozen. An admin lifts it. |

@@ -2,7 +2,7 @@
   "$schema": "https://mintlify.com/docs.json",
   "theme": "mint",
   "name": "PURPS API",
-  "description": "Everything purps.lol can do, as JSON. No signup, no API key from us.",
+  "description": "Everything purps.co can do, as JSON. No signup, no API key from us.",
   "colors": {
     "primary": "#3A49B8",
     "light": "#4757CC",
@@ -17,7 +17,7 @@
   "logo": {
     "light": "/logo/light.svg",
     "dark": "/logo/dark.svg",
-    "href": "https://purps.lol"
+    "href": "https://purps.co"
   },
   "favicon": "/favicon.svg",
   "fonts": {
@@ -51,7 +51,6 @@
             "pages": [
               "guides/launch-solana",
               "guides/launch-pumpfun",
-              "guides/launch-pons",
               "guides/redirect"
             ],
             "icon": "sparkles"
@@ -93,7 +92,7 @@
             "icon": "list-checks"
           },
           {
-            "group": "Launch on purps.lol",
+            "group": "Launch on purps.co",
             "openapi": "/openapi.json",
             "pages": [
               "POST /launches",
@@ -111,19 +110,6 @@
               "POST /redirects"
             ],
             "icon": "/icons/pumpfun.svg"
-          },
-          {
-            "group": "Launch on Pons",
-            "openapi": "/openapi.json",
-            "pages": [
-              "POST /pons/launches/prepare",
-              "POST /pons/launches/submit",
-              "GET /pons/launches/{ref}",
-              "GET /pons/assets/{address}",
-              "POST /pons/register/prepare",
-              "POST /pons/register/submit"
-            ],
-            "icon": "/icons/pons.svg"
           },
           {
             "group": "Send a transaction",
@@ -160,13 +146,13 @@
     "global": {
       "anchors": [
         {
-          "anchor": "purps.lol",
-          "href": "https://purps.lol",
+          "anchor": "purps.co",
+          "href": "https://purps.co",
           "icon": "globe"
         },
         {
           "anchor": "llms.txt",
-          "href": "https://purps.lol/llms.txt",
+          "href": "https://purps.co/llms.txt",
           "icon": "bot"
         }
       ]
@@ -175,14 +161,14 @@
   "navbar": {
     "links": [
       {
-        "label": "purps.lol",
-        "href": "https://purps.lol"
+        "label": "purps.co",
+        "href": "https://purps.co"
       }
     ],
     "primary": {
       "type": "button",
       "label": "Create a coin",
-      "href": "https://purps.lol/create"
+      "href": "https://purps.co/create"
     }
   },
   "footer": {
@@ -193,5 +179,11 @@
   },
   "icons": {
     "library": "lucide"
-  }
+  },
+  "redirects": [
+    {
+      "source": "/guides/launch-pons",
+      "destination": "/"
+    }
+  ]
 }

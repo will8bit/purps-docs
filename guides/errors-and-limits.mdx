@@ -77,12 +77,6 @@ Cached reads leave those two out on purpose: an edge cache would otherwise hand 
 | `POST /pumpfun/fees` (your Helius key) | 30 a minute | no |
 | `GET /redirects/{mint}` (your Helius key) | 10 a minute | yes, 30 seconds |
 | `POST /redirects` | 10 a minute | no |
-| `POST /pons/launches/prepare` | 30 a minute | no |
-| `POST /pons/launches/submit` | 4 a minute | no |
-| `GET /pons/launches/{ref}` | 30 a minute | no |
-| `GET /pons/assets/{address}` | 60 a minute | yes, 60 seconds |
-| `POST /pons/register/prepare` | 30 a minute | no |
-| `POST /pons/register/submit` | 10 a minute | no |
 | `POST /coins/{mint}/strategy/prepare` | 30 a minute | no |
 | `POST /coins/{mint}/strategy/submit` | 10 a minute | no |
 | `GET /coins/{mint}/authority` | 60 a minute | yes, 3 seconds |
@@ -92,7 +86,7 @@ Cached reads leave those two out on purpose: an edge cache would otherwise hand 
 | `POST /transactions/send` | 60 a minute | no |
 | `GET /transactions/{signature}` (your Helius key) | 120 a minute | yes, 2 seconds |
 
-Hourly budgets sit on top of the per-minute limits, and their `429` says so in the message. Launch builds: 8 an hour per wallet, 20 an hour per address, 240 an hour site-wide, on purps.lol and on pump.fun each; a new fee level on purps.lol needs its own on-chain setup and is allowed 2 an hour per address and 6 an hour site-wide. Fetching a logo by `imageUrl`: 20 an hour per address, 200 an hour site-wide; when that runs out the build asks for `image` as a data URL instead, which is never budgeted. Pons: 10 launch builds and 20 registrations an hour per wallet. Creator authority: 60 actions, 30 strategy changes, 10 requests and 20 handovers an hour per address, plus a per-coin count of position actions a day and a cooldown after each change; the limit and the running cooldowns are on `GET /coins/{mint}/authority`.
+Hourly budgets sit on top of the per-minute limits, and their `429` says so in the message. Launch builds: 8 an hour per wallet, 20 an hour per address, 240 an hour site-wide, on purps.co and on pump.fun each; a new fee level on purps.co needs its own on-chain setup and is allowed 2 an hour per address and 6 an hour site-wide. Fetching a logo by `imageUrl`: 20 an hour per address, 200 an hour site-wide; when that runs out the build asks for `image` as a data URL instead, which is never budgeted. Creator authority: 60 actions, 30 strategy changes, 10 requests and 20 handovers an hour per address, plus a per-coin count of position actions a day and a cooldown after each change; the limit and the running cooldowns are on `GET /coins/{mint}/authority`.
 
 Two ceilings sit across every endpoint together: 180 calls a minute per address, and 40 a minute for calls that aren't a `GET`. A raised limit raises these too.
 

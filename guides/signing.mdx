@@ -7,8 +7,8 @@ icon: "key-round"
 
 There are no API keys. Your wallet is your identity, in two ways:
 
-- **Signed transactions.** Launching on purps.lol or pump.fun, routing fees, sending: you sign the transaction itself in your wallet, and that's the authorisation. A launch is one call that returns unsigned transactions. There's no message.
-- **Signed terms.** Three things sign a short text message first: a Pons launch (it's invite-only, so we check the invite before anything is spent; one message covers the launch and its strategy), wiring a strategy onto a coin launched without one (on purps.lol, or a Pons launch made without a config), and creator authority. These come as a `prepare` / `submit` pair.
+- **Signed transactions.** Launching on purps.co or pump.fun, routing fees, sending: you sign the transaction itself in your wallet, and that's the authorisation. A launch is one call that returns unsigned transactions. There's no message.
+- **Signed terms.** Two things sign a short text message first: wiring a strategy onto a purps.co coin launched without one, and creator authority. These come as a `prepare` / `submit` pair.
 
 The pair works like this:
 
@@ -24,7 +24,7 @@ The pair works like this:
   </Step>
 </Steps>
 
-## Solana
+## Signing the message
 
 Sign the message's UTF-8 bytes with ed25519, the same thing a wallet's `signMessage` does. No prefix, no hashing. Send the signature as base58.
 
@@ -33,7 +33,7 @@ import nacl from "tweetnacl";
 import bs58 from "bs58";
 
 const config = { preset: "balanced", markets: ["ETH"] };
-const { data } = await fetch(`https://purps.lol/api/v2/coins/${mint}/strategy/prepare`, {
+const { data } = await fetch(`https://purps.co/api/v2/coins/${mint}/strategy/prepare`, {
   method: "POST",
   headers: { "content-type": "application/json" },
   body: JSON.stringify({ config }),
@@ -42,7 +42,7 @@ const { data } = await fetch(`https://purps.lol/api/v2/coins/${mint}/strategy/pr
 const bytes = new TextEncoder().encode(data.message);
 const signature = bs58.encode(nacl.sign.detached(bytes, keypair.secretKey));
 
-await fetch(`https://purps.lol/api/v2/coins/${mint}/strategy/submit`, {
+await fetch(`https://purps.co/api/v2/coins/${mint}/strategy/submit`, {
   method: "POST",
   headers: { "content-type": "application/json" },
   body: JSON.stringify({ config, ts: data.ts, signature }),
@@ -50,16 +50,6 @@ await fetch(`https://purps.lol/api/v2/coins/${mint}/strategy/submit`, {
 ```
 
 With a browser wallet, `const sig = await wallet.signMessage(bytes)` gives you the same bytes to base58-encode.
-
-## Pons (Robinhood Chain)
-
-Sign with `personal_sign` (EIP-191). With viem:
-
-```js
-const signature = await walletClient.signMessage({ message: data.message });
-```
-
-Send the 0x-hex signature as returned. The wallet address in the message is lower-cased; send `creatorWallet` in any case and we lower-case it the same way.
 
 ## Creator authority
 
@@ -73,7 +63,7 @@ import { Keypair } from "@solana/web3.js";
 import nacl from "tweetnacl";
 import bs58 from "bs58";
 
-const API = "https://purps.lol/api/v2";
+const API = "https://purps.co/api/v2";
 const owner = Keypair.fromSecretKey(Uint8Array.from(JSON.parse(fs.readFileSync("owner.json", "utf8"))));
 const mint = "…";
 
@@ -118,7 +108,7 @@ The signature is checked against the wallet named in prepare: the coin's owner, 
 
 ## Transactions
 
-We never sign your transactions. On Solana, a build returns unsigned transactions as base64. You sign them and send them through your own node or `POST /transactions/send`. The relay is only required for a purps.lol create, where it adds the launchpad's memo signature, and it only forwards the shapes a launch flow produces. On Pons, submit returns EVM transactions as `{ to, data, value, chainId }` steps that you send from your own wallet.
+We never sign your transactions. A build returns unsigned transactions as base64. You sign them and send them through your own node or `POST /transactions/send`. The relay is only required for a purps.co create, where it adds the launchpad's memo signature, and it only forwards the shapes a launch flow produces.
 
 When a flow gives you more than one transaction, send them in order and **wait for each to confirm before sending the next**: a later one spends what an earlier one produced. `/transactions/send` waits up to 8 seconds by default (send `wait` for up to 30) and returns `confirmed`. If that's false, poll `GET /transactions/{signature}` every couple of seconds until it's true. That poll reads Solana on your own Helius key, sent as `X-Helius-Key`; a free key is enough, or poll your own node instead.
 

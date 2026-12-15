@@ -3,11 +3,11 @@
   "info": {
     "title": "PURPS API",
     "version": "2.0.0",
-    "description": "Everything purps.lol does, as JSON. Read the coin list, a coin's full page and the launchpad; launch coins on purps.lol, pump.fun and Pons; point an existing pump.fun coin's fees at a strategy; steer a coin you own. No signup. Most calls need no key; the three that read Solana on demand (transaction status, checking a pump.fun coin, building its fee routing) run on your own free Helius key, sent as `X-Helius-Key`. A launch is one call that returns unsigned transactions. The launch transaction can only land with your wallet's signature, and that's the proof. If the build carries a strategy, we attach it once the launch lands on chain, on every launchpad. A strategy is either the short form, a preset name and the markets (`{ preset: \"balanced\", markets: [\"ETH\"] }`), or the full config; both work everywhere a strategy is taken. The few writes that need a message signature (Pons launches, attaching a strategy to a coin, creator authority) are a prepare/submit pair. You sign every transaction in your wallet; we never do. Every response is `{ ok: true, data }` or `{ ok: false, error }`. Cross-origin requests are allowed from any site. Every answer from the API itself carries `RateLimit-Limit` and `RateLimit-Policy`; uncached ones (writes, prepare and submit, refusals) carry `RateLimit-Remaining` and `RateLimit-Reset` as well. The 503 while the API is paused and the 410 on old v1 write addresses carry neither."
+    "description": "Everything purps.co does, as JSON. Read the coin list, a coin's full page and the launchpad; launch coins on purps.co and pump.fun; point an existing pump.fun coin's fees at a strategy; steer a coin you own. No signup. Most calls need no key; the three that read Solana on demand (transaction status, checking a pump.fun coin, building its fee routing) run on your own free Helius key, sent as `X-Helius-Key`. A launch is one call that returns unsigned transactions. The launch transaction can only land with your wallet's signature, and that's the proof. If the build carries a strategy, we attach it once the launch lands on chain, on every launchpad. A strategy is either the short form, a preset name and the markets (`{ preset: \"balanced\", markets: [\"ETH\"] }`), or the full config; both work everywhere a strategy is taken. The few writes that need a message signature (attaching a strategy to a coin, creator authority) are a prepare/submit pair. You sign every transaction in your wallet; we never do. Every response is `{ ok: true, data }` or `{ ok: false, error }`. Cross-origin requests are allowed from any site. Every answer from the API itself carries `RateLimit-Limit` and `RateLimit-Policy`; uncached ones (writes, prepare and submit, refusals) carry `RateLimit-Remaining` and `RateLimit-Reset` as well. The 503 while the API is paused and the 410 on old v1 write addresses carry neither."
   },
   "servers": [
     {
-      "url": "https://purps.lol/api/v2"
+      "url": "https://purps.co/api/v2"
     }
   ],
   "tags": [
@@ -16,16 +16,12 @@
       "description": "Read what the site shows."
     },
     {
-      "name": "Launch on purps.lol",
-      "description": "Launch a coin on purps.lol: build, sign, send, poll."
+      "name": "Launch on purps.co",
+      "description": "Launch a coin on purps.co: build, sign, send, poll."
     },
     {
       "name": "Launch on pump.fun",
       "description": "Launch on pump.fun with creator fees wired to a strategy: one build, two signed transactions, and we register the strategy."
-    },
-    {
-      "name": "Launch on Pons",
-      "description": "Launch through Pons, the launchpad on Robinhood Chain: one signed message, the steps to send, and we attach the strategy."
     },
     {
       "name": "Redirect a pump.fun coin",
@@ -37,7 +33,7 @@
     },
     {
       "name": "Creator authority",
-      "description": "Steer a purps.lol coin you own: act on a position, change its strategy, ask for authority, or hand the coin on. The owner's wallet signs every move and it goes on the coin's Changes tab."
+      "description": "Steer a purps.co coin you own: act on a position, change its strategy, ask for authority, or hand the coin on. The owner's wallet signs every move and it goes on the coin's Changes tab."
     },
     {
       "name": "Transactions",
@@ -129,20 +125,6 @@
                 "pumpfun",
                 "redirects"
               ]
-            }
-          },
-          {
-            "name": "chain",
-            "in": "query",
-            "description": "Which chain.",
-            "schema": {
-              "type": "string",
-              "enum": [
-                "both",
-                "solana",
-                "robinhood"
-              ],
-              "default": "both"
             }
           },
           {
@@ -270,13 +252,13 @@
         ],
         "operationId": "getCoin",
         "summary": "One coin",
-        "description": "Everything the coin page shows: identity, market cap, holders, links, the strategy it runs, its books, open perp positions, the last 40 events on its timeline and its launch if it came from purps.lol. Cached 5 seconds at the edge: polling faster returns the same answer, and repeats inside the window don't count against your limit.",
+        "description": "Everything the coin page shows: identity, market cap, holders, links, the strategy it runs, its books, open perp positions, the last 40 events on its timeline and its launch if it came from purps.co. Cached 5 seconds at the edge: polling faster returns the same answer, and repeats inside the window don't count against your limit.",
         "parameters": [
           {
             "name": "mint",
             "in": "path",
             "required": true,
-            "description": "The token's mint address (Solana) or contract address (Robinhood Chain).",
+            "description": "The token's mint address.",
             "schema": {
               "type": "string"
             }
@@ -455,8 +437,8 @@
           "Coins"
         ],
         "operationId": "listLaunches",
-        "summary": "Coins launched on purps.lol",
-        "description": "Coins launched on purps.lol, newest first, with curve progress, what they raised and what they have paid holders. Filter by status, curve, pair or creator; page with limit and offset. The `X-Total-Count` response header carries the size of the whole filtered set. An unknown parameter or value is a 400, not a silent default. Cached 5 seconds at the edge: polling faster returns the same answer, and repeats inside the window don't count against your limit.",
+        "summary": "Coins launched on purps.co",
+        "description": "Coins launched on purps.co, newest first, with curve progress, what they raised and what they have paid holders. Filter by status, curve, pair or creator; page with limit and offset. The `X-Total-Count` response header carries the size of the whole filtered set. An unknown parameter or value is a 400, not a silent default. Cached 5 seconds at the edge: polling faster returns the same answer, and repeats inside the window don't count against your limit.",
         "parameters": [
           {
             "name": "status",
@@ -572,10 +554,10 @@
       },
       "post": {
         "tags": [
-          "Launch on purps.lol"
+          "Launch on purps.co"
         ],
         "operationId": "buildLaunch",
-        "summary": "Build a purps.lol launch",
+        "summary": "Build a purps.co launch",
         "description": "One call, no message to sign. Send the launch's terms, the coin's image and socials, and for a strategy launch the `strategy`: the short form (`{ preset, markets }`) or the full config. We check the strategy, upload the metadata, build the launch transaction (and a SOL-to-pair swap in front of it when the pair isn't SOL and there's a dev buy), simulate it, and record the launch as pending. You get back unsigned transactions and the throwaway mint key. The launch transaction can only land with the creator wallet's signature, and that's the proof. Sign each transaction with the creator wallet, and the one at `createIndex` with the mint key as well, then send them in order through /transactions/send. The launch goes live on its own once the pool exists on chain, with its strategy registered; poll /launches/{mint}. A bad strategy is a 400 or 422 before anything is uploaded; a wallet the launchpad doesn't admit is a 403 before anything is uploaded; a wallet that can't afford the launch (about 0.03 SOL plus the dev buy) is a 400. `imageUrl` fetches are budgeted (20 an hour per address, 200 an hour site-wide); a 429 naming image fetches means send `image` as a data URL instead.",
         "requestBody": {
           "required": true,
@@ -742,7 +724,7 @@
         ],
         "operationId": "listPairs",
         "summary": "Launch pairs",
-        "description": "The tokens a new coin can be paired with, per launchpad: `purps` for purps.lol, `pumpfun` for pump.fun, `pons` for Pons. A launch names one of these as its quote. Cached 60 seconds at the edge: polling faster returns the same answer, and repeats inside the window don't count against your limit.",
+        "description": "The tokens a new coin can be paired with, per launchpad: `purps` for purps.co, `pumpfun` for pump.fun. A launch names one of these as its quote. Cached 60 seconds at the edge: polling faster returns the same answer, and repeats inside the window don't count against your limit.",
         "x-rate-limit": "60 a minute",
         "x-cache": "60 seconds",
         "x-example": "/pairs",
@@ -784,11 +766,11 @@
     "/launch-options": {
       "get": {
         "tags": [
-          "Launch on purps.lol"
+          "Launch on purps.co"
         ],
         "operationId": "getLaunchOptions",
         "summary": "Launch options",
-        "description": "Everything the create page knows before a launch is built, launchpad by launchpad (purps.lol, pump.fun, Pons): who may launch there right now, where its pairs are listed, which fee presets it takes, its fee terms, and what holders can be paid in. Plus the three strategy presets exactly as the site turns them into a config, and the airdrop-only config. You don't need to copy those: naming a preset in a strategy's short form (`{ preset: \"balanced\", markets: [\"ETH\"] }`) expands to the same config. Read this once, then pick a pair from /pairs and markets from /markets. Cached 10 seconds at the edge: polling faster returns the same answer, and repeats inside the window don't count against your limit.",
+        "description": "Everything the create page knows before a launch is built, launchpad by launchpad (purps.co, pump.fun): who may launch there right now, where its pairs are listed, which fee presets it takes, its fee terms, and what holders can be paid in. Plus the three strategy presets exactly as the site turns them into a config, and the airdrop-only config. You don't need to copy those: naming a preset in a strategy's short form (`{ preset: \"balanced\", markets: [\"ETH\"] }`) expands to the same config. Read this once, then pick a pair from /pairs and markets from /markets. Cached 10 seconds at the edge: polling faster returns the same answer, and repeats inside the window don't count against your limit.",
         "x-rate-limit": "60 a minute",
         "x-cache": "10 seconds",
         "x-flow": "launch-solana",
@@ -831,7 +813,7 @@
     "/launches/{mint}": {
       "get": {
         "tags": [
-          "Launch on purps.lol"
+          "Launch on purps.co"
         ],
         "operationId": "getLaunch",
         "summary": "Launch status",
@@ -841,7 +823,7 @@
             "name": "mint",
             "in": "path",
             "required": true,
-            "description": "The token's mint address (Solana) or contract address (Robinhood Chain).",
+            "description": "The token's mint address.",
             "schema": {
               "type": "string"
             }
@@ -1124,7 +1106,7 @@
             "name": "mint",
             "in": "path",
             "required": true,
-            "description": "The token's mint address (Solana) or contract address (Robinhood Chain).",
+            "description": "The token's mint address.",
             "schema": {
               "type": "string"
             }
@@ -1315,560 +1297,6 @@
         }
       }
     },
-    "/pons/launches/prepare": {
-      "post": {
-        "tags": [
-          "Launch on Pons"
-        ],
-        "operationId": "preparePonsLaunch",
-        "summary": "Prepare a Pons launch",
-        "description": "Step 1: the message to sign with your EVM wallet (`personal_sign`, EIP-191). Pons is the one launchpad that signs a message before the build: launching there is invite-only, and the signature is how we check the invite before anything is spent. Send the launch terms and the `config` the coin will run (the short form or the full config); a malformed config is a 400 here, so you don't sign anything for nothing. The message carries a `launches:` line with the launch in words (name, ticker, pair, creator tax and first buy), a `sets:` line with the strategy in words when a config is sent, and a `launch:` hash that covers the terms and the config. Send the same `devBuy`, `creatorTaxBps` and `config` to submit; they're part of what you sign. This is the only message a Pons launch signs. We attach the strategy once the launch lands.",
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/PonsTerms"
-              }
-            }
-          }
-        },
-        "x-rate-limit": "30 a minute",
-        "x-cache": "none",
-        "x-flow": "launch-pons",
-        "x-example": "/pons/launches/prepare",
-        "responses": {
-          "200": {
-            "description": "What to sign.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "object",
-                  "properties": {
-                    "ok": {
-                      "type": "boolean",
-                      "enum": [
-                        true
-                      ]
-                    },
-                    "data": {
-                      "$ref": "#/components/schemas/Prepared"
-                    }
-                  }
-                }
-              }
-            }
-          },
-          "400": {
-            "description": "Every failure carries the same envelope.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
-          "429": {
-            "description": "Every failure carries the same envelope.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/pons/launches/submit": {
-      "post": {
-        "tags": [
-          "Launch on Pons"
-        ],
-        "operationId": "submitPonsLaunch",
-        "summary": "Build the Pons launch",
-        "description": "Step 2. We check the signature, then the `config` in full (markets, leverage, payout assets) before the image is uploaded; a refusal here says why. Returns the EVM transactions to send from the creator wallet, in order: an optional swap and approval when there's a dev buy in a token pair, then the launch itself. You send these yourself (there's no relay on Robinhood Chain). The config is stored as pending. Once the launch from your wallet whose fees point at this coin's wallet shows on chain, we attach the strategy, within about 15 seconds of it confirming. Poll /pons/launches/{ref} with the launch hash until `registered` carries the coin's address, then read /coins/{mint}. A build sent without `config` is registered by hand afterwards through /pons/register/prepare and submit.",
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/PonsSubmit"
-              }
-            }
-          }
-        },
-        "x-rate-limit": "4 a minute",
-        "x-cache": "none",
-        "x-flow": "launch-pons",
-        "x-example": "/pons/launches/submit",
-        "responses": {
-          "200": {
-            "description": "The steps to send.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "object",
-                  "properties": {
-                    "ok": {
-                      "type": "boolean",
-                      "enum": [
-                        true
-                      ]
-                    },
-                    "data": {
-                      "$ref": "#/components/schemas/PonsBuild"
-                    }
-                  }
-                }
-              }
-            }
-          },
-          "400": {
-            "description": "Every failure carries the same envelope.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
-          "401": {
-            "description": "Every failure carries the same envelope.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
-          "403": {
-            "description": "Every failure carries the same envelope.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
-          "409": {
-            "description": "Every failure carries the same envelope.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
-          "413": {
-            "description": "Every failure carries the same envelope.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
-          "429": {
-            "description": "Every failure carries the same envelope.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
-          "503": {
-            "description": "Every failure carries the same envelope.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/pons/launches/{ref}": {
-      "get": {
-        "tags": [
-          "Launch on Pons"
-        ],
-        "operationId": "getPonsLaunch",
-        "summary": "Find a Pons launch",
-        "description": "Resolve a launch by its transaction hash or the token address it created: the token, the creator, its `walletKey`, and `registered`, the coin's address once a strategy is attached (by us after a build with `config`, or by hand through the register pair), else null. Poll it after sending the steps.",
-        "parameters": [
-          {
-            "name": "ref",
-            "in": "path",
-            "required": true,
-            "description": "The launch transaction hash (0x…64 hex) or the token address.",
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "x-rate-limit": "30 a minute",
-        "x-cache": "none",
-        "x-flow": "launch-pons",
-        "x-example": "/pons/launches/{ref}",
-        "responses": {
-          "200": {
-            "description": "The launch.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "object",
-                  "properties": {
-                    "ok": {
-                      "type": "boolean",
-                      "enum": [
-                        true
-                      ]
-                    },
-                    "data": {
-                      "$ref": "#/components/schemas/PonsLaunch"
-                    }
-                  }
-                }
-              }
-            }
-          },
-          "400": {
-            "description": "Every failure carries the same envelope.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
-          "404": {
-            "description": "Every failure carries the same envelope.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
-          "422": {
-            "description": "Every failure carries the same envelope.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
-          "429": {
-            "description": "Every failure carries the same envelope.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
-          "503": {
-            "description": "Every failure carries the same envelope.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/pons/assets/{address}": {
-      "get": {
-        "tags": [
-          "Launch on Pons"
-        ],
-        "operationId": "getPonsAsset",
-        "summary": "Check a Pons payout asset",
-        "description": "Whether a Robinhood Chain token can be paid out to a Pons coin's holders, the way the create page checks a token pasted in by address: it must have a real Uniswap pool. Use the returned `address` as `payoutMint` in a Robinhood Chain strategy. The catalogue assets are in /pairs under `pons` with `payable`. ETH itself is the pair, never a payout asset: the zero address is a 404. Cached 60 seconds at the edge: polling faster returns the same answer, and repeats inside the window don't count against your limit.",
-        "parameters": [
-          {
-            "name": "address",
-            "in": "path",
-            "required": true,
-            "description": "The token's contract address.",
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "x-rate-limit": "60 a minute",
-        "x-cache": "60 seconds",
-        "x-flow": "launch-pons",
-        "x-example": "/pons/assets/{address}",
-        "responses": {
-          "200": {
-            "description": "The asset.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "object",
-                  "properties": {
-                    "ok": {
-                      "type": "boolean",
-                      "enum": [
-                        true
-                      ]
-                    },
-                    "data": {
-                      "$ref": "#/components/schemas/PonsAsset"
-                    }
-                  }
-                }
-              }
-            }
-          },
-          "400": {
-            "description": "Every failure carries the same envelope.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
-          "404": {
-            "description": "Every failure carries the same envelope.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
-          "429": {
-            "description": "Every failure carries the same envelope.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
-          "503": {
-            "description": "Every failure carries the same envelope.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/pons/register/prepare": {
-      "post": {
-        "tags": [
-          "Launch on Pons"
-        ],
-        "operationId": "preparePonsRegister",
-        "summary": "Prepare the registration",
-        "description": "For a Pons launch built without `config`, or made outside the API: the message to sign to attach a strategy to it. Takes `creatorWallet`, `txHash`, the launch's `walletKey` and the `config` (short form or full); a missing or malformed config is a 400. The message carries the `walletKey` the coin will run on, the strategy in words on a `sets:` line and its hash (over the full config, after a short form has been expanded), so send the same `walletKey` and `config` to submit. A launch built with `config` doesn't need this: we attach that strategy ourselves.",
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/PonsRegisterTerms"
-              }
-            }
-          }
-        },
-        "x-rate-limit": "30 a minute",
-        "x-cache": "none",
-        "x-flow": "launch-pons",
-        "x-example": "/pons/register/prepare",
-        "responses": {
-          "200": {
-            "description": "What to sign.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "object",
-                  "properties": {
-                    "ok": {
-                      "type": "boolean",
-                      "enum": [
-                        true
-                      ]
-                    },
-                    "data": {
-                      "$ref": "#/components/schemas/Prepared"
-                    }
-                  }
-                }
-              }
-            }
-          },
-          "400": {
-            "description": "Every failure carries the same envelope.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
-          "429": {
-            "description": "Every failure carries the same envelope.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/pons/register/submit": {
-      "post": {
-        "tags": [
-          "Launch on Pons"
-        ],
-        "operationId": "submitPonsRegister",
-        "summary": "Register the strategy",
-        "description": "Attach the strategy to the launched coin. `registered: false` with a `reason` means the launch is not confirmed or indexed yet; wait and retry. `dropped: true` means the chain has no record of the transaction at all. A 503 means a payout asset could not be checked just now; try again in a moment.",
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/PonsRegisterSubmit"
-              }
-            }
-          }
-        },
-        "x-rate-limit": "10 a minute",
-        "x-cache": "none",
-        "x-flow": "launch-pons",
-        "x-example": "/pons/register/submit",
-        "responses": {
-          "200": {
-            "description": "Registered, or why not yet.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "object",
-                  "properties": {
-                    "ok": {
-                      "type": "boolean",
-                      "enum": [
-                        true
-                      ]
-                    },
-                    "data": {
-                      "$ref": "#/components/schemas/PonsRegisterResult"
-                    }
-                  }
-                }
-              }
-            }
-          },
-          "400": {
-            "description": "Every failure carries the same envelope.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
-          "401": {
-            "description": "Every failure carries the same envelope.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
-          "403": {
-            "description": "Every failure carries the same envelope.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
-          "409": {
-            "description": "Every failure carries the same envelope.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
-          "422": {
-            "description": "Every failure carries the same envelope.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
-          "429": {
-            "description": "Every failure carries the same envelope.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
-          "503": {
-            "description": "Every failure carries the same envelope.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
     "/coins/{mint}/strategy/prepare": {
       "post": {
         "tags": [
@@ -1876,13 +1304,13 @@
         ],
         "operationId": "prepareStrategy",
         "summary": "Prepare a strategy",
-        "description": "For a purps.lol coin that was launched without a strategy: the message the creator wallet signs to attach one now. Attaching routes the whole creator fee into it. Not possible for launches from before September 2026, whose fee vault is owned by the creator's wallet on chain. The `config` is the short form (`{ preset, markets }`) or the full config; it's validated here and a malformed one is a 400 that says which field is wrong. The message carries a `sets:` line with the strategy in words (fee split, what profits do, take-profit and dip-buy rules, markets) next to its hash. A short form is expanded first, so the words and the hash describe the full strategy it becomes.",
+        "description": "For a purps.co coin that was launched without a strategy: the message the creator wallet signs to attach one now. Attaching routes the whole creator fee into it. Not possible for launches from before September 2026, whose fee vault is owned by the creator's wallet on chain. The `config` is the short form (`{ preset, markets }`) or the full config; it's validated here and a malformed one is a 400 that says which field is wrong. The message carries a `sets:` line with the strategy in words (fee split, what profits do, take-profit and dip-buy rules, markets) next to its hash. A short form is expanded first, so the words and the hash describe the full strategy it becomes.",
         "parameters": [
           {
             "name": "mint",
             "in": "path",
             "required": true,
-            "description": "The token's mint address (Solana) or contract address (Robinhood Chain).",
+            "description": "The token's mint address.",
             "schema": {
               "type": "string"
             }
@@ -1960,7 +1388,7 @@
             "name": "mint",
             "in": "path",
             "required": true,
-            "description": "The token's mint address (Solana) or contract address (Robinhood Chain).",
+            "description": "The token's mint address.",
             "schema": {
               "type": "string"
             }
@@ -2098,7 +1526,7 @@
             "name": "mint",
             "in": "path",
             "required": true,
-            "description": "The token's mint address (Solana) or contract address (Robinhood Chain).",
+            "description": "The token's mint address.",
             "schema": {
               "type": "string"
             }
@@ -2176,7 +1604,7 @@
             "name": "mint",
             "in": "path",
             "required": true,
-            "description": "The token's mint address (Solana) or contract address (Robinhood Chain).",
+            "description": "The token's mint address.",
             "schema": {
               "type": "string"
             }
@@ -2270,13 +1698,13 @@
         ],
         "operationId": "prepareAuthority",
         "summary": "Prepare a change",
-        "description": "Step 1 of a change through creator authority. Say which wallet will sign and what it will do (`kind`: act on a position, change the strategy, ask for authority, or hand the coin on). You get back the exact message to sign plus a `nonce` bound to this coin, this wallet and this exact action. The message is plain English and is the consent: it says what will happen (`does:` or `sets:`) and carries your `why:` note, which holders read on the Changes tab. Sign exactly that string. Nothing is stored or spent here; every check that guards money runs at submit, on the server's own figures. This step only refuses what can never work: the flagship (403), a coin that isn't a purps.lol launch or has no strategy yet (404), a frozen coin (423), a request while authority is closed to new coins (403) or already on (409), a malformed action, config or note (400), or a server with signing not set up (503).",
+        "description": "Step 1 of a change through creator authority. Say which wallet will sign and what it will do (`kind`: act on a position, change the strategy, ask for authority, or hand the coin on). You get back the exact message to sign plus a `nonce` bound to this coin, this wallet and this exact action. The message is plain English and is the consent: it says what will happen (`does:` or `sets:`) and carries your `why:` note, which holders read on the Changes tab. Sign exactly that string. Nothing is stored or spent here; every check that guards money runs at submit, on the server's own figures. This step only refuses what can never work: the flagship (403), a coin that isn't a purps.co launch or has no strategy yet (404), a frozen coin (423), a request while authority is closed to new coins (403) or already on (409), a malformed action, config or note (400), or a server with signing not set up (503).",
         "parameters": [
           {
             "name": "mint",
             "in": "path",
             "required": true,
-            "description": "The token's mint address (Solana) or contract address (Robinhood Chain).",
+            "description": "The token's mint address.",
             "schema": {
               "type": "string"
             }
@@ -2404,7 +1832,7 @@
             "name": "mint",
             "in": "path",
             "required": true,
-            "description": "The token's mint address (Solana) or contract address (Robinhood Chain).",
+            "description": "The token's mint address.",
             "schema": {
               "type": "string"
             }
@@ -2536,7 +1964,7 @@
         ],
         "operationId": "sendTransaction",
         "summary": "Send a signed transaction",
-        "description": "Relay a signed Solana transaction from a launch flow: the launch itself, the swap in front of it, the fee-routing step. Only those shapes are forwarded; anything else is refused. Optional for everything but a purps.lol create, which needs the launchpad's memo signature this relay adds; everything else can go through your own node. Waits up to 8 seconds for confirmation. `confirmed: false` means it was sent but not yet seen; poll /transactions/{signature}. A refused transaction is a 400 whose `code` is `expired` (the blockhash aged out: rebuild and sign again) or `rejected`.",
+        "description": "Relay a signed Solana transaction from a launch flow: the launch itself, the swap in front of it, the fee-routing step. Only those shapes are forwarded; anything else is refused. Optional for everything but a purps.co create, which needs the launchpad's memo signature this relay adds; everything else can go through your own node. Waits up to 8 seconds for confirmation. `confirmed: false` means it was sent but not yet seen; poll /transactions/{signature}. A refused transaction is a 400 whose `code` is `expired` (the blockhash aged out: rebuild and sign again) or `rejected`.",
         "requestBody": {
           "required": true,
           "content": {
@@ -2753,7 +2181,7 @@
           },
           "url": {
             "type": "string",
-            "description": "The coin's page on purps.lol."
+            "description": "The coin's page on purps.co."
           }
         }
       },
@@ -2797,25 +2225,23 @@
         "properties": {
           "mint": {
             "type": "string",
-            "description": "Mint address on Solana, contract address on Robinhood Chain."
+            "description": "Mint address."
           },
           "chain": {
             "type": "string",
             "description": "Which chain the coin lives on.",
             "enum": [
-              "solana",
-              "robinhood"
+              "solana"
             ]
           },
           "origin": {
             "type": "string",
-            "description": "Where it came from. `launchpad` is a purps.lol launch, `meteora` the PURPS flagship itself, `pumpfun` a pump.fun coin launched through this site, `pump` a redirected pump.fun coin, `pons` a Pons launch on Robinhood Chain.",
+            "description": "Where it came from. `launchpad` is a purps.co launch, `meteora` the PURPS flagship itself, `pumpfun` a pump.fun coin launched through this site, and `pump` a redirected pump.fun coin.",
             "enum": [
               "launchpad",
               "pumpfun",
               "pump",
-              "meteora",
-              "pons"
+              "meteora"
             ]
           },
           "name": {
@@ -2847,7 +2273,7 @@
           },
           "url": {
             "type": "string",
-            "description": "The coin's page on purps.lol."
+            "description": "The coin's page on purps.co."
           },
           "marketCapUsd": {
             "type": "number",
@@ -2891,7 +2317,7 @@
           "launch": {
             "$ref": "#/components/schemas/LaunchSummary",
             "type": "object",
-            "description": "Curve facts for a purps.lol coin, else null.",
+            "description": "Curve facts for a purps.co coin, else null.",
             "nullable": true
           }
         }
@@ -2923,7 +2349,7 @@
         "properties": {
           "unit": {
             "type": "string",
-            "description": "The unit of the chain-side figures: `SOL`, or the pair token on Robinhood Chain."
+            "description": "The unit of the chain-side figures: `SOL`."
           },
           "feesClaimed": {
             "type": "number",
@@ -3042,19 +2468,17 @@
             "type": "string",
             "description": "Which chain.",
             "enum": [
-              "solana",
-              "robinhood"
+              "solana"
             ]
           },
           "origin": {
             "type": "string",
-            "description": "Where it came from: `launchpad` a purps.lol launch, `meteora` the PURPS flagship, `pumpfun` a pump.fun coin launched here, `pump` a redirected pump.fun coin, `pons` a Pons launch.",
+            "description": "Where it came from: `launchpad` a purps.co launch, `meteora` the PURPS flagship, `pumpfun` a pump.fun coin launched here, and `pump` a redirected pump.fun coin.",
             "enum": [
               "launchpad",
               "pumpfun",
               "pump",
-              "meteora",
-              "pons"
+              "meteora"
             ]
           },
           "name": {
@@ -3080,7 +2504,7 @@
           },
           "url": {
             "type": "string",
-            "description": "The coin's page on purps.lol."
+            "description": "The coin's page on purps.co."
           },
           "marketCapUsd": {
             "type": "number",
@@ -3125,7 +2549,7 @@
           },
           "pair": {
             "type": "object",
-            "description": "The token this coin trades against, its pair. Null only for a pump.fun coin on SOL; a purps.lol launch on SOL still names SOL.",
+            "description": "The token this coin trades against, its pair. Null only for a pump.fun coin on SOL; a purps.co launch on SOL still names SOL.",
             "nullable": true,
             "properties": {
               "address": {
@@ -3163,11 +2587,6 @@
               "hyperliquid": {
                 "type": "string",
                 "description": "Perp wallet.",
-                "nullable": true
-              },
-              "robinhood": {
-                "type": "string",
-                "description": "Robinhood Chain wallet.",
                 "nullable": true
               }
             }
@@ -3226,7 +2645,7 @@
           "launch": {
             "$ref": "#/components/schemas/Launch",
             "type": "object",
-            "description": "The purps.lol launch record, else null.",
+            "description": "The purps.co launch record, else null.",
             "nullable": true
           },
           "prices": {
@@ -3611,7 +3030,7 @@
           },
           "url": {
             "type": "string",
-            "description": "The coin's page on purps.lol."
+            "description": "The coin's page on purps.co."
           }
         }
       },
@@ -3677,7 +3096,7 @@
         "properties": {
           "purps": {
             "type": "array",
-            "description": "Pairs for a purps.lol launch. Use `mint` as `quoteMint`.",
+            "description": "Pairs for a purps.co launch. Use `mint` as `quoteMint`.",
             "items": {
               "$ref": "#/components/schemas/Pair"
             }
@@ -3687,13 +3106,6 @@
             "description": "Pairs for a pump.fun launch. SOL is the default when none is given.",
             "items": {
               "$ref": "#/components/schemas/Pair"
-            }
-          },
-          "pons": {
-            "type": "array",
-            "description": "Pairs for a Pons launch. Use `address` as `pairToken`; ETH is the zero address.",
-            "items": {
-              "$ref": "#/components/schemas/PonsPair"
             }
           }
         }
@@ -3729,43 +3141,6 @@
           }
         }
       },
-      "PonsPair": {
-        "type": "object",
-        "properties": {
-          "address": {
-            "type": "string",
-            "description": "The pair token's contract address; the zero address is ETH."
-          },
-          "symbol": {
-            "type": "string",
-            "description": "Ticker."
-          },
-          "name": {
-            "type": "string",
-            "description": "Display name."
-          },
-          "decimals": {
-            "type": "integer",
-            "description": "Token decimals."
-          },
-          "group": {
-            "type": "string",
-            "description": "Asset group."
-          },
-          "iconUrl": {
-            "type": "string",
-            "description": "Logo."
-          },
-          "graduationThreshold": {
-            "type": "string",
-            "description": "How much of the pair a curve raises before it graduates."
-          },
-          "payable": {
-            "type": "boolean",
-            "description": "Whether holders can be paid in this asset."
-          }
-        }
-      },
       "Prepared": {
         "type": "object",
         "properties": {
@@ -3775,25 +3150,21 @@
           },
           "message": {
             "type": "string",
-            "description": "The exact text to sign. Sign the UTF-8 bytes as they are: no prefix, no hashing on Solana; `personal_sign` on Robinhood Chain."
+            "description": "The exact text to sign. Sign the UTF-8 bytes as they are: no prefix, no hashing."
           },
           "expiresInSeconds": {
             "type": "integer",
             "description": "How long the signature stays valid. 300."
           },
-          "hash": {
-            "type": "string",
-            "description": "Pons launch prepare only: the hash of the launch terms and, when one is sent, the config, as embedded in the message. For your records."
-          },
           "configHash": {
             "type": "string",
-            "description": "Strategy and Pons register prepare only: the hash of `config` as embedded in the message. It is over the full config: a short form is expanded first, and expands the same way at submit."
+            "description": "Strategy prepare only: the hash of `config` as embedded in the message. It is over the full config: a short form is expanded first, and expands the same way at submit."
           }
         }
       },
       "StrategyShorthand": {
         "type": "object",
-        "description": "The short form of a strategy: a preset plus either `markets` (every market long at 2x) or `legs` (a side and leverage per market). It expands to exactly the full config the site's create page builds from the same choices, so a coin launched through the API and one launched on the page are the same coin. Works everywhere a Strategy does: `strategy` on a purps.lol or pump.fun build, `config` on a redirect, a Pons launch or registration, a later attach, and a creator-authority strategy change. Where the strategy is signed, prepare and submit both expand it, and the words and hash in the message describe the expanded strategy. Anything with `splitBuybackBps` is taken as the full form instead.",
+        "description": "The short form of a strategy: a preset plus either `markets` (every market long at 2x) or `legs` (a side and leverage per market). It expands to exactly the full config the site's create page builds from the same choices, so a coin launched through the API and one launched on the page are the same coin. Works everywhere a Strategy does: `strategy` on a purps.co or pump.fun build, `config` on a redirect, a later attach, and a creator-authority strategy change. Where the strategy is signed, prepare and submit both expand it, and the words and hash in the message describe the expanded strategy. Anything with `splitBuybackBps` is taken as the full form instead.",
         "properties": {
           "preset": {
             "type": "string",
@@ -3886,7 +3257,7 @@
           },
           "payoutMint": {
             "type": "string",
-            "description": "`backed` only: the asset holders are paid in. On Solana, a mint from /launch-options `payoutAssets` or any Solana mint with a real market. On Robinhood Chain, a `0x` token address that passes the depth check: one of the launchpad's `payoutAssets`, or any token /pons/assets/{address} reports as payable. ETH itself cannot be a payout asset there.",
+            "description": "`backed` only: the asset holders are paid in: a mint from /launch-options `payoutAssets` or any Solana mint with a real market.",
             "nullable": true
           },
           "payoutMintsExtra": {
@@ -3923,17 +3294,12 @@
           "purps": {
             "$ref": "#/components/schemas/LaunchpadOptions",
             "type": "object",
-            "description": "The purps.lol launchpad on Solana."
+            "description": "The purps.co launchpad on Solana."
           },
           "pumpfun": {
             "$ref": "#/components/schemas/LaunchpadOptions",
             "type": "object",
             "description": "pump.fun. Adds `customPairAccess`: who may launch on a pair other than SOL."
-          },
-          "pons": {
-            "$ref": "#/components/schemas/LaunchpadOptions",
-            "type": "object",
-            "description": "Pons on Robinhood Chain. Payout assets carry `address` instead of `mint`."
           },
           "presets": {
             "type": "array",
@@ -3953,10 +3319,9 @@
         "properties": {
           "chain": {
             "type": "string",
-            "description": "`solana` or `robinhood`.",
+            "description": "`solana`.",
             "enum": [
-              "solana",
-              "robinhood"
+              "solana"
             ]
           },
           "access": {
@@ -3976,11 +3341,11 @@
           },
           "fees": {
             "type": "object",
-            "description": "The launchpad's fee terms: purps.lol has `platformBps`, `creatorFeeBps { min, max, default }` and `raiseTargetSol`; Pons has `creatorTaxBps { min, max, default }`. Absent for pump.fun."
+            "description": "The launchpad's fee terms: purps.co has `platformBps`, `creatorFeeBps { min, max, default }` and `raiseTargetSol`. Absent for pump.fun."
           },
           "feeSplit": {
             "type": "object",
-            "description": "purps.lol only: `{ note, totalBps }`, how to send your own three-way share instead of a preset."
+            "description": "purps.co only: `{ note, totalBps }`, how to send your own three-way share instead of a preset."
           },
           "customPairAccess": {
             "type": "object",
@@ -4029,19 +3394,11 @@
         "properties": {
           "mint": {
             "type": "string",
-            "description": "purps.lol and pump.fun: use as `payoutMint` or in `payoutMintsExtra`."
-          },
-          "address": {
-            "type": "string",
-            "description": "Robinhood Chain: use as `payoutMint` or in `payoutMintsExtra`."
+            "description": "Use as `payoutMint` or in `payoutMintsExtra`."
           },
           "symbol": {
             "type": "string",
             "description": "Ticker, e.g. `AAPLx`."
-          },
-          "name": {
-            "type": "string",
-            "description": "Pons: the token's name."
           },
           "kind": {
             "type": "string",
@@ -4049,7 +3406,7 @@
           },
           "market": {
             "type": "string",
-            "description": "purps.lol and pump.fun: the perp market it backs, e.g. `AAPL`."
+            "description": "The perp market it backs, e.g. `AAPL`."
           },
           "decimals": {
             "type": "integer",
@@ -4083,7 +3440,7 @@
       },
       "LaunchBuild": {
         "type": "object",
-        "description": "A purps.lol launch, in one call. No `ts` or `signature`: the launch transaction you sign is the proof.",
+        "description": "A purps.co launch, in one call. No `ts` or `signature`: the launch transaction you sign is the proof.",
         "properties": {
           "name": {
             "type": "string",
@@ -4155,7 +3512,7 @@
           },
           "description": {
             "type": "string",
-            "description": "Up to 500 characters. The coin's website in its metadata is always its purps.lol page; add your own links as `twitter` and `telegram`."
+            "description": "Up to 500 characters. The coin's website in its metadata is always its purps.co page; add your own links as `twitter` and `telegram`."
           },
           "twitter": {
             "type": "string",
@@ -4224,7 +3581,7 @@
           },
           "description": {
             "type": "string",
-            "description": "Up to 500 characters. The coin's website in its metadata is always its purps.lol page; add your own links as `twitter` and `telegram`."
+            "description": "Up to 500 characters. The coin's website in its metadata is always its purps.co page; add your own links as `twitter` and `telegram`."
           },
           "twitter": {
             "type": "string",
@@ -4299,7 +3656,7 @@
           },
           "feeRouting": {
             "type": "object",
-            "description": "pump.fun builds only: pump.fun's fee-sharing transaction, `{ transaction }` as base64, built with the launch. Sign it with the creator wallet only (no mint key) and send it through /transactions/send once the create has confirmed. It carries the blockhash it was built with, so send it within a minute or so; if it has aged out, /pumpfun/fees builds a fresh one. Null when it couldn't be built; then /pumpfun/fees builds it. Absent on a purps.lol build.",
+            "description": "pump.fun builds only: pump.fun's fee-sharing transaction, `{ transaction }` as base64, built with the launch. Sign it with the creator wallet only (no mint key) and send it through /transactions/send once the create has confirmed. It carries the blockhash it was built with, so send it within a minute or so; if it has aged out, /pumpfun/fees builds a fresh one. Null when it couldn't be built; then /pumpfun/fees builds it. Absent on a purps.co build.",
             "nullable": true,
             "properties": {
               "transaction": {
@@ -4408,7 +3765,7 @@
           },
           "url": {
             "type": "string",
-            "description": "The coin's page on purps.lol."
+            "description": "The coin's page on purps.co."
           }
         }
       },
@@ -4479,337 +3836,6 @@
           }
         }
       },
-      "PonsTerms": {
-        "type": "object",
-        "properties": {
-          "name": {
-            "type": "string",
-            "description": "1 to 32 characters.",
-            "required": true
-          },
-          "symbol": {
-            "type": "string",
-            "description": "1 to 10 characters.",
-            "required": true
-          },
-          "pairToken": {
-            "type": "string",
-            "description": "A pair from /pairs `pons`. Omit or the zero address for ETH."
-          },
-          "creatorWallet": {
-            "type": "string",
-            "description": "The EVM wallet that signs and sends.",
-            "required": true
-          },
-          "devBuy": {
-            "type": "string",
-            "description": "Your own first buy, in ETH, as a decimal string. Part of the signed words when sent, so send the same value to submit."
-          },
-          "creatorTaxBps": {
-            "type": "integer",
-            "description": "A creator tax on every trade, basis points, up to 2000. Default 0. Part of the signed words when sent, so send the same value to submit."
-          },
-          "config": {
-            "type": "object",
-            "oneOf": [
-              {
-                "$ref": "#/components/schemas/StrategyShorthand"
-              },
-              {
-                "$ref": "#/components/schemas/Strategy"
-              }
-            ],
-            "description": "The strategy the coin will run: the short form (`{ preset, markets }`) or the full config. A Robinhood Chain payout asset is a `0x` address. In the signed words on a `sets:` line and covered by the `launch:` hash, so send the same `config` to submit. We attach it once the launch lands. Leave it out and the launch is registered by hand afterwards through /pons/register/prepare and submit."
-          }
-        }
-      },
-      "PonsSubmit": {
-        "type": "object",
-        "description": "Everything in PonsTerms (the same `config` included, when one was sent), plus:",
-        "properties": {
-          "image": {
-            "type": "string",
-            "description": "The coin's logo as a data URL (`data:image/png;base64,…`). PNG, JPEG, WebP or GIF, 512KB max. Send this or `imageUrl`."
-          },
-          "imageUrl": {
-            "type": "string",
-            "description": "A public https link to the logo instead of `image`. Fetched by us under the same size and type rules."
-          },
-          "metadataUri": {
-            "type": "string",
-            "description": "Instead of a logo: a metadata file you host at a public https address, with `name`, `symbol` and an https `image`. We fetch it once to check it and upload nothing; the launch names it as its metadata. For pump.fun, the file should name https://pump.fun as its home or pump.fun marks the coin as created off-site."
-          },
-          "logoUrl": {
-            "type": "string",
-            "description": "A logo you already host, a public https link, instead of `image` or `imageUrl`: nothing is uploaded."
-          },
-          "description": {
-            "type": "string",
-            "description": "Up to 500 characters. The coin's website in its metadata is always its purps.lol page; add your own links as `twitter` and `telegram`."
-          },
-          "twitter": {
-            "type": "string",
-            "description": "https:// link."
-          },
-          "telegram": {
-            "type": "string",
-            "description": "https:// link."
-          },
-          "partner": {
-            "type": "string",
-            "description": "Your product's name, if you're building on the API: 2 to 40 characters, letters, digits, spaces, dots, dashes, underscores. Shown on the coin page as \"launched via\". Optional, and the only thing it changes is that credit."
-          },
-          "ts": {
-            "type": "integer",
-            "description": "The `ts` the prepare step returned.",
-            "required": true
-          },
-          "signature": {
-            "type": "string",
-            "description": "Your wallet's signature over the prepared message. Base58 on Solana, 0x-hex on Robinhood Chain.",
-            "required": true
-          }
-        }
-      },
-      "PonsBuild": {
-        "type": "object",
-        "properties": {
-          "steps": {
-            "type": "array",
-            "description": "Transactions to send in order: `{ label, tx: { to, data, value, chainId } }`.",
-            "items": {
-              "type": "object"
-            }
-          },
-          "walletKey": {
-            "type": "string",
-            "description": "The key the coin's wallets derive from. A build with `config` needs nothing more from you. Keep it for the register step when the build had no `config`."
-          },
-          "feeRecipient": {
-            "type": "string",
-            "description": "The PURPS wallet the coin's fees will go to."
-          },
-          "requiredWei": {
-            "type": "string",
-            "description": "ETH the wallet needs for the whole flow, in wei."
-          },
-          "balanceWei": {
-            "type": "string",
-            "description": "What it holds now."
-          },
-          "shortByWei": {
-            "type": "string",
-            "description": "`0` when the wallet can afford it."
-          },
-          "imageUrl": {
-            "type": "string",
-            "description": "Where the logo was stored."
-          },
-          "launchFee": {
-            "type": "string",
-            "description": "Pons's launch fee, in wei."
-          },
-          "pair": {
-            "type": "object",
-            "description": "The pair the coin trades in: `{ address, symbol, decimals, graduationThreshold }`."
-          },
-          "fees": {
-            "type": "object",
-            "description": "The fee setup: `{ curveFeeBps, creatorTaxBps, maxCreatorTaxBps }`."
-          }
-        }
-      },
-      "PonsLaunch": {
-        "type": "object",
-        "properties": {
-          "txHash": {
-            "type": "string",
-            "description": "The launch transaction."
-          },
-          "token": {
-            "type": "string",
-            "description": "The coin's contract address."
-          },
-          "creatorWallet": {
-            "type": "string",
-            "description": "Who sent it."
-          },
-          "walletKey": {
-            "type": "string",
-            "description": "The key the coin's wallets derive from; what the register step needs for a launch built without `config`."
-          },
-          "name": {
-            "type": "string",
-            "description": "From the launch."
-          },
-          "symbol": {
-            "type": "string",
-            "description": "From the launch."
-          },
-          "imageUrl": {
-            "type": "string",
-            "description": "From the launch.",
-            "nullable": true
-          },
-          "pair": {
-            "type": "string",
-            "description": "The pair's ticker."
-          },
-          "registered": {
-            "type": "string",
-            "description": "The registered coin's address once a strategy is attached, else null. After a build with `config`, poll until it is set, then read /coins/{mint}.",
-            "nullable": true
-          },
-          "strategy": {
-            "type": "object",
-            "description": "A strategy sent with the build: `{ status: waiting | attached | refused, reason }`. `waiting` until the chain shows what it needs, `attached` once we registered it, `refused` with the reason when it could not be. Null when the build carried none.",
-            "nullable": true
-          }
-        }
-      },
-      "PonsAsset": {
-        "type": "object",
-        "properties": {
-          "address": {
-            "type": "string",
-            "description": "The token's contract address, lower-cased."
-          },
-          "symbol": {
-            "type": "string",
-            "description": "Ticker."
-          },
-          "name": {
-            "type": "string",
-            "description": "Display name."
-          },
-          "decimals": {
-            "type": "integer",
-            "description": "Token decimals."
-          },
-          "group": {
-            "type": "string",
-            "description": "`crypto`, `stock`, `etf` and so on."
-          },
-          "catalogue": {
-            "type": "boolean",
-            "description": "True when it is one of the site's listed pairs."
-          },
-          "iconUrl": {
-            "type": "string",
-            "description": "Logo.",
-            "nullable": true
-          }
-        }
-      },
-      "PonsRegisterTerms": {
-        "type": "object",
-        "description": "For a launch built without `config`, or made outside the API.",
-        "properties": {
-          "creatorWallet": {
-            "type": "string",
-            "description": "The wallet that sent the launch.",
-            "required": true
-          },
-          "txHash": {
-            "type": "string",
-            "description": "The launch transaction hash.",
-            "required": true
-          },
-          "walletKey": {
-            "type": "string",
-            "description": "From submit or from /pons/launches/{ref}: `pons:0x…`. In the signed words.",
-            "required": true
-          },
-          "config": {
-            "type": "object",
-            "oneOf": [
-              {
-                "$ref": "#/components/schemas/StrategyShorthand"
-              },
-              {
-                "$ref": "#/components/schemas/Strategy"
-              }
-            ],
-            "description": "The strategy to run: the short form (`{ preset, markets }`) or the full config. In the signed words and hashed; send the same `config` to submit. Missing or malformed is a 400.",
-            "required": true
-          }
-        }
-      },
-      "PonsRegisterSubmit": {
-        "type": "object",
-        "description": "Everything in PonsRegisterTerms, plus:",
-        "properties": {
-          "name": {
-            "type": "string",
-            "description": "The coin's name.",
-            "required": true
-          },
-          "symbol": {
-            "type": "string",
-            "description": "The coin's ticker.",
-            "required": true
-          },
-          "imageUrl": {
-            "type": "string",
-            "description": "The coin's logo, an http(s) link.",
-            "nullable": true
-          },
-          "ts": {
-            "type": "integer",
-            "description": "The `ts` the prepare step returned.",
-            "required": true
-          },
-          "signature": {
-            "type": "string",
-            "description": "Your wallet's signature over the prepared message. Base58 on Solana, 0x-hex on Robinhood Chain.",
-            "required": true
-          }
-        }
-      },
-      "PonsRegisterResult": {
-        "type": "object",
-        "properties": {
-          "registered": {
-            "type": "boolean",
-            "description": "True once the strategy is attached."
-          },
-          "alreadyRegistered": {
-            "type": "boolean",
-            "description": "True when this launch had a strategy attached before this call; nothing changed.",
-            "nullable": true
-          },
-          "mintAddress": {
-            "type": "string",
-            "description": "The coin's address.",
-            "nullable": true
-          },
-          "symbol": {
-            "type": "string",
-            "description": "Its ticker.",
-            "nullable": true
-          },
-          "url": {
-            "type": "string",
-            "description": "Its page.",
-            "nullable": true
-          },
-          "curve": {
-            "type": "string",
-            "description": "The Pons curve contract the coin trades on, on a fresh registration.",
-            "nullable": true
-          },
-          "reason": {
-            "type": "string",
-            "description": "When not registered: why not yet (`launch not confirmed yet`, `launch not indexed yet`, or the chain has no record of the transaction).",
-            "nullable": true
-          },
-          "dropped": {
-            "type": "boolean",
-            "description": "When not registered: true when the chain has no record of the transaction at all, so retrying will not help; false when it is simply not confirmed yet.",
-            "nullable": true
-          }
-        }
-      },
       "StrategyTerms": {
         "type": "object",
         "properties": {
@@ -4851,7 +3877,7 @@
           },
           "signature": {
             "type": "string",
-            "description": "Your wallet's signature over the prepared message. Base58 on Solana, 0x-hex on Robinhood Chain.",
+            "description": "Your wallet's signature over the prepared message. Base58.",
             "required": true
           }
         }
@@ -4886,7 +3912,7 @@
           },
           "available": {
             "type": "boolean",
-            "description": "Whether this coin can be steered from outside at all: a purps.lol launch, not the flagship, with a strategy wired."
+            "description": "Whether this coin can be steered from outside at all: a purps.co launch, not the flagship, with a strategy wired."
           },
           "reason": {
             "type": "string",
