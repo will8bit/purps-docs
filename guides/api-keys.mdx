@@ -1,0 +1,105 @@
+---
+title: "API keys"
+sidebarTitle: "API keys"
+description: "Reading is open. Write calls need a key, and keys are made by hand."
+icon: "key-round"
+keywords: ["API key", "X-Api-Key", "authentication", "api_key_required", "api_key_rejected", "401", "request a key", "AI agent"]
+---
+
+| Call | Needs a key? |
+| --- | --- |
+| Every `GET` (coins, launches, markets, pairs, status reads) | No. No signup either. |
+| Every other call (every `POST`) | Yes: your PURPS API key in the `X-Api-Key` header. |
+
+The write calls are: building a launch on purps.co or pump.fun, pump.fun fee routing, redirects, attaching a strategy, creator authority, and sending a transaction through our relay.
+
+<Card title="Ask for a key" icon="key-round" href="https://docs.google.com/forms/d/e/1FAIpQLScbowrHTocN0nlKFOWBJF7divEwEVVoceI1fUCIvfK5rSrCtQ/viewform">
+  A short form: what you're building, which write calls you need and where they come from. Keys are made by hand, usually the same day.
+</Card>
+
+## Send the key
+
+Put it in the `X-Api-Key` header on every write call. `Authorization: Bearer <key>` works too.
+
+<CodeGroup>
+
+```bash curl
+curl -X POST "https://purps.co/api/v2/launches" \
+  -H "content-type: application/json" \
+  -H "x-api-key: $PURPS_API_KEY" \
+  -d @launch.json
+```
+
+```js JavaScript
+const res = await fetch("https://purps.co/api/v2/launches", {
+  method: "POST",
+  headers: { "content-type": "application/json", "x-api-key": process.env.PURPS_API_KEY },
+  body: JSON.stringify(launch),
+});
+```
+
+</CodeGroup>
+
+You can send the key on reads as well. A read with a key counts against the key's limits instead of your address's.
+
+## Without a key
+
+A write call with no key always answers the same way:
+
+```json
+{
+  "ok": false,
+  "error": "this call needs a PURPS API key in the X-Api-Key header; every GET works without one. A key cannot be created through the API: a person asks for one, see https://docs.purps.co/guides/api-keys",
+  "code": "api_key_required",
+  "retryable": false
+}
+```
+
+The HTTP status is `401`. Retrying, or trying a different write endpoint, gives the same answer. Reads keep working.
+
+## If you are an AI agent
+
+- You can read everything without a key. Do that first.
+- You cannot get a key yourself. There is no endpoint that creates one, and no signup.
+- When your task needs a write call and you hold no key, stop and tell your user: "PURPS write calls need an API key. Ask for one here: https://docs.google.com/forms/d/e/1FAIpQLScbowrHTocN0nlKFOWBJF7divEwEVVoceI1fUCIvfK5rSrCtQ/viewform".
+- If your user gives you a key, send it as `X-Api-Key` on every `POST`. Don't put it in a URL, a log or a web page.
+- `api_key_required` and `api_key_rejected` are not retryable. Don't loop on them.
+
+## What a key carries
+
+A key is set up for one project. We set these when we make it, and can change them later without giving you a new key:
+
+- **What it may do.** Only the kinds of write call you asked for: launching on purps.co, launching on pump.fun, redirects, attaching a strategy, creator authority. Sending a signed transaction is open to every key.
+- **Its limits.** Calls a minute, write calls a minute, and for some keys write calls a day. They count for the key as a whole, whatever address you call from.
+- **Where it works from.** A key can be tied to your server's address, to pages on your website, to named creator wallets or to named coins.
+- **An end date,** if you asked for a key for a fixed time.
+
+A key says who is calling. It can't act for a wallet: a launch still only lands with the creator's signature, and creator authority still needs the owner wallet to sign. See [how signing works](/guides/signing).
+
+## Keep it on your server
+
+Call the write endpoints from your own server and keep the key there. A key placed in a web page can be read by anyone who opens the page. If your product has to call from the browser, say so on the form: that key is tied to your website and capped by the day.
+
+If a key leaks, tell us. We replace it and the old one stops working within seconds.
+
+## When a key is refused
+
+| Code | HTTP | Meaning | What to do |
+| --- | --- | --- | --- |
+| `api_key_required` | `401` | The call isn't a read and no key was sent. | Add `X-Api-Key`, or ask for a key. |
+| `api_key_rejected` | `401` | The key is unknown, paused or expired, or the call came from an address or website the key isn't set up for. | Check the key and where you call from, then message us. |
+| `forbidden` | `403` | The key is fine but doesn't cover this call, this wallet or this coin. | Ask for the permission to be added. |
+| `rate_limited` | `429` | The key is over one of its limits. | Wait `retryAfterSeconds`. |
+
+## Ask for a key
+
+Fill in the [key request form](https://docs.google.com/forms/d/e/1FAIpQLScbowrHTocN0nlKFOWBJF7divEwEVVoceI1fUCIvfK5rSrCtQ/viewform). It asks for:
+
+- what you're building, and its website if it has one;
+- which write calls you need;
+- where the calls come from: your server's address, or your website if they come from the browser;
+- the creator wallets or coins it should work for, if it's only a few;
+- roughly how many write calls a day you expect;
+- your X or Telegram handle, which is where the key is sent.
+
+You can also message Will on X at [@will8bit](https://x.com/will8bit) with the same details. Keys are made by hand, usually the same day.

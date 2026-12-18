@@ -5,6 +5,10 @@ description: "Attach a strategy to a coin launched without one."
 icon: "sliders-horizontal"
 ---
 
+<Note>
+  Every `POST` on this page needs your API key in the `X-Api-Key` header. Without one it answers `401 api_key_required`. Reads need no key. See [API keys](/guides/api-keys) for how to ask for one.
+</Note>
+
 Prepare, sign, submit. The signature must come from the launch's `creatorWallet` (shown on `GET /launches/{mint}`); prepare takes only the `config`.
 
 ## Attach a strategy later

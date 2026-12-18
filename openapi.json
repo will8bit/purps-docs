@@ -3,7 +3,7 @@
   "info": {
     "title": "PURPS API",
     "version": "2.0.0",
-    "description": "Everything purps.co does, as JSON. Read the coin list, a coin's full page and the launchpad; launch coins on purps.co and pump.fun; point an existing pump.fun coin's fees at a strategy; steer a coin you own. No signup. Most calls need no key; the three that read Solana on demand (transaction status, checking a pump.fun coin, building its fee routing) run on your own free Helius key, sent as `X-Helius-Key`. A launch is one call that returns unsigned transactions. The launch transaction can only land with your wallet's signature, and that's the proof. If the build carries a strategy, we attach it once the launch lands on chain, on every launchpad. A strategy is either the short form, a preset name and the markets (`{ preset: \"balanced\", markets: [\"ETH\"] }`), or the full config; both work everywhere a strategy is taken. The few writes that need a message signature (attaching a strategy to a coin, creator authority) are a prepare/submit pair. You sign every transaction in your wallet; we never do. Every response is `{ ok: true, data }` or `{ ok: false, error }`. Cross-origin requests are allowed from any site. Every answer from the API itself carries `RateLimit-Limit` and `RateLimit-Policy`; uncached ones (writes, prepare and submit, refusals) carry `RateLimit-Remaining` and `RateLimit-Reset` as well. The 503 while the API is paused and the 410 on old v1 write addresses carry neither."
+    "description": "Everything purps.co does, as JSON. Read the coin list, a coin's full page and the launchpad; launch coins on purps.co and pump.fun; point an existing pump.fun coin's fees at a strategy; steer a coin you own. Reading needs no signup and no key. Every write call (anything that is not a GET) needs a PURPS API key, sent as `X-Api-Key`; without one the answer is always 401 `api_key_required`. Keys are made by hand and cannot be created through the API: ask for one with the form at https://docs.google.com/forms/d/e/1FAIpQLScbowrHTocN0nlKFOWBJF7divEwEVVoceI1fUCIvfK5rSrCtQ/viewform (guide: https://docs.purps.co/guides/api-keys). An AI agent without a key should stop and tell its user to ask for one, not retry. Three reads that hit Solana on demand (transaction status, checking a pump.fun coin, building its fee routing) run on your own free Helius key, sent as `X-Helius-Key`. A launch is one call that returns unsigned transactions. The launch transaction can only land with your wallet's signature, and that's the proof. If the build carries a strategy, we attach it once the launch lands on chain, on every launchpad. A strategy is either the short form, a preset name and the markets (`{ preset: \"balanced\", markets: [\"ETH\"] }`), or the full config; both work everywhere a strategy is taken. The few writes that need a message signature (attaching a strategy to a coin, creator authority) are a prepare/submit pair. You sign every transaction in your wallet; we never do. Every response is `{ ok: true, data }` or `{ ok: false, error }`. Cross-origin requests are allowed from any site. Every answer from the API itself carries `RateLimit-Limit` and `RateLimit-Policy`; uncached ones (writes, prepare and submit, refusals) carry `RateLimit-Remaining` and `RateLimit-Reset` as well. The 503 while the API is paused and the 410 on old v1 write addresses carry neither."
   },
   "servers": [
     {
@@ -558,7 +558,7 @@
         ],
         "operationId": "buildLaunch",
         "summary": "Build a purps.co launch",
-        "description": "One call, no message to sign. Send the launch's terms, the coin's image and socials, and for a strategy launch the `strategy`: the short form (`{ preset, markets }`) or the full config. We check the strategy, upload the metadata, build the launch transaction (and a SOL-to-pair swap in front of it when the pair isn't SOL and there's a dev buy), simulate it, and record the launch as pending. You get back unsigned transactions and the throwaway mint key. The launch transaction can only land with the creator wallet's signature, and that's the proof. Sign each transaction with the creator wallet, and the one at `createIndex` with the mint key as well, then send them in order through /transactions/send. The launch goes live on its own once the pool exists on chain, with its strategy registered; poll /launches/{mint}. A bad strategy is a 400 or 422 before anything is uploaded; a wallet the launchpad doesn't admit is a 403 before anything is uploaded; a wallet that can't afford the launch (about 0.03 SOL plus the dev buy) is a 400. `imageUrl` fetches are budgeted (20 an hour per address, 200 an hour site-wide); a 429 naming image fetches means send `image` as a data URL instead.",
+        "description": "One call, no message to sign. Send the launch's terms, the coin's image and socials, and for a strategy launch the `strategy`: the short form (`{ preset, markets }`) or the full config. We check the strategy, upload the metadata, build the launch transaction (and a SOL-to-pair swap in front of it when the pair isn't SOL and there's a dev buy), simulate it, and record the launch as pending. You get back unsigned transactions and the throwaway mint key. The launch transaction can only land with the creator wallet's signature, and that's the proof. Sign each transaction with the creator wallet, and the one at `createIndex` with the mint key as well, then send them in order through /transactions/send. The launch goes live on its own once the pool exists on chain, with its strategy registered; poll /launches/{mint}. A bad strategy is a 400 or 422 before anything is uploaded; a wallet the launchpad doesn't admit is a 403 before anything is uploaded; a wallet that can't afford the launch (about 0.03 SOL plus the dev buy) is a 400. `imageUrl` fetches are budgeted (20 an hour per address, 200 an hour site-wide); a 429 naming image fetches means send `image` as a data URL instead. Needs your PURPS API key in the `X-Api-Key` header; without one the answer is 401 `api_key_required`.",
         "requestBody": {
           "required": true,
           "content": {
@@ -596,6 +596,16 @@
             }
           },
           "400": {
+            "description": "Every failure carries the same envelope.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
             "description": "Every failure carries the same envelope.",
             "content": {
               "application/json": {
@@ -665,7 +675,12 @@
               }
             }
           }
-        }
+        },
+        "security": [
+          {
+            "ApiKey": []
+          }
+        ]
       }
     },
     "/markets": {
@@ -885,7 +900,7 @@
         ],
         "operationId": "buildPumpLaunch",
         "summary": "Build a pump.fun launch",
-        "description": "One call, no message to sign. Send the terms, the image and socials, and the `strategy` the coin will run (the short form or the full config). We check the strategy before anything is spent, build the pump.fun create transaction with the coin's creator fees already pointed at the coin's PURPS wallet, and store the strategy with the launch. You get back the `transactions` to sign (the create with the mint key too), and `feeRouting.transaction`: pump.fun's fee-sharing transaction, built now, signed by the creator wallet only. Sign the create and send it through /transactions/send; once it has confirmed, sign and send `feeRouting.transaction` the same way. That's the whole flow. We watch the chain and register the strategy within about 15 seconds of the fee routing landing, whether or not you stay online. Poll /coins/{mint} until it answers, or /redirects/{mint} for `registered`. The fee-routing transaction carries the blockhash it was built with, so send it within a minute or so of the build; if it has aged out, /pumpfun/fees builds a fresh one. `feeRouting` is null when it couldn't be built; then /pumpfun/fees builds it. A build sent without `strategy` still works the old way: after the create, /pumpfun/fees, then /redirects with the config. A bad strategy is a 400 or 422 before the upload; the creator wallet needs about 0.04 SOL plus the dev buy (0.045 with a custom pair) or the build is a 400; a wallet the launchpad doesn't admit gets a 403. `imageUrl` fetches are budgeted (20 an hour per address, 200 an hour site-wide); a 429 naming image fetches means send `image` as a data URL instead.",
+        "description": "One call, no message to sign. Send the terms, the image and socials, and the `strategy` the coin will run (the short form or the full config). We check the strategy before anything is spent, build the pump.fun create transaction with the coin's creator fees already pointed at the coin's PURPS wallet, and store the strategy with the launch. You get back the `transactions` to sign (the create with the mint key too), and `feeRouting.transaction`: pump.fun's fee-sharing transaction, built now, signed by the creator wallet only. Sign the create and send it through /transactions/send; once it has confirmed, sign and send `feeRouting.transaction` the same way. That's the whole flow. We watch the chain and register the strategy within about 15 seconds of the fee routing landing, whether or not you stay online. Poll /coins/{mint} until it answers, or /redirects/{mint} for `registered`. The fee-routing transaction carries the blockhash it was built with, so send it within a minute or so of the build; if it has aged out, /pumpfun/fees builds a fresh one. `feeRouting` is null when it couldn't be built; then /pumpfun/fees builds it. A build sent without `strategy` still works the old way: after the create, /pumpfun/fees, then /redirects with the config. A bad strategy is a 400 or 422 before the upload; the creator wallet needs about 0.04 SOL plus the dev buy (0.045 with a custom pair) or the build is a 400; a wallet the launchpad doesn't admit gets a 403. `imageUrl` fetches are budgeted (20 an hour per address, 200 an hour site-wide); a 429 naming image fetches means send `image` as a data URL instead. Needs your PURPS API key in the `X-Api-Key` header; without one the answer is 401 `api_key_required`.",
         "requestBody": {
           "required": true,
           "content": {
@@ -923,6 +938,16 @@
             }
           },
           "400": {
+            "description": "Every failure carries the same envelope.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
             "description": "Every failure carries the same envelope.",
             "content": {
               "application/json": {
@@ -982,7 +1007,12 @@
               }
             }
           }
-        }
+        },
+        "security": [
+          {
+            "ApiKey": []
+          }
+        ]
       }
     },
     "/pumpfun/fees": {
@@ -992,7 +1022,7 @@
         ],
         "operationId": "pumpFeeRouting",
         "summary": "Lock fee routing",
-        "description": "Builds pump.fun's fee-sharing transaction that sends the coin's creator fees to its PURPS wallet permanently. Only the coin's on-chain creator can sign it. A launch built through /pumpfun/launches already comes with this transaction as `feeRouting`; call this when that one's blockhash has aged out, when `feeRouting` was null, or as the first step for redirecting a pump.fun coin you launched elsewhere. `done: true` means it's already in place.",
+        "description": "Builds pump.fun's fee-sharing transaction that sends the coin's creator fees to its PURPS wallet permanently. Only the coin's on-chain creator can sign it. A launch built through /pumpfun/launches already comes with this transaction as `feeRouting`; call this when that one's blockhash has aged out, when `feeRouting` was null, or as the first step for redirecting a pump.fun coin you launched elsewhere. `done: true` means it's already in place. Needs your PURPS API key in the `X-Api-Key` header; without one the answer is 401 `api_key_required`.",
         "parameters": [
           {
             "name": "X-Helius-Key",
@@ -1060,6 +1090,16 @@
               }
             }
           },
+          "403": {
+            "description": "Every failure carries the same envelope.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
           "404": {
             "description": "Every failure carries the same envelope.",
             "content": {
@@ -1090,7 +1130,12 @@
               }
             }
           }
-        }
+        },
+        "security": [
+          {
+            "ApiKey": []
+          }
+        ]
       }
     },
     "/redirects/{mint}": {
@@ -1187,7 +1232,7 @@
         ],
         "operationId": "submitRedirect",
         "summary": "Register the strategy",
-        "description": "Once a pump.fun coin's fees point at its PURPS wallet, this registers the strategy that will run on them: for a coin you launched elsewhere, or a build sent without `strategy`. A build that carried `strategy` doesn't need it; we register that one ourselves. No signature: the on-chain fee routing is the proof of authority. `config` is the short form or the full config. `registered: false` with a `feeWallet` means the fees aren't routed yet, or the chain hasn't shown us the routing yet. Wait a few seconds and call again.",
+        "description": "Once a pump.fun coin's fees point at its PURPS wallet, this registers the strategy that will run on them: for a coin you launched elsewhere, or a build sent without `strategy`. A build that carried `strategy` doesn't need it; we register that one ourselves. No signature: the on-chain fee routing is the proof of authority. `config` is the short form or the full config. `registered: false` with a `feeWallet` means the fees aren't routed yet, or the chain hasn't shown us the routing yet. Wait a few seconds and call again. Needs your PURPS API key in the `X-Api-Key` header; without one the answer is 401 `api_key_required`.",
         "requestBody": {
           "required": true,
           "content": {
@@ -1225,6 +1270,16 @@
             }
           },
           "400": {
+            "description": "Every failure carries the same envelope.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
             "description": "Every failure carries the same envelope.",
             "content": {
               "application/json": {
@@ -1294,7 +1349,12 @@
               }
             }
           }
-        }
+        },
+        "security": [
+          {
+            "ApiKey": []
+          }
+        ]
       }
     },
     "/coins/{mint}/strategy/prepare": {
@@ -1304,7 +1364,7 @@
         ],
         "operationId": "prepareStrategy",
         "summary": "Prepare a strategy",
-        "description": "For a purps.co coin that was launched without a strategy: the message the creator wallet signs to attach one now. Attaching routes the whole creator fee into it. Not possible for launches from before September 2026, whose fee vault is owned by the creator's wallet on chain. The `config` is the short form (`{ preset, markets }`) or the full config; it's validated here and a malformed one is a 400 that says which field is wrong. The message carries a `sets:` line with the strategy in words (fee split, what profits do, take-profit and dip-buy rules, markets) next to its hash. A short form is expanded first, so the words and the hash describe the full strategy it becomes.",
+        "description": "For a purps.co coin that was launched without a strategy: the message the creator wallet signs to attach one now. Attaching routes the whole creator fee into it. Not possible for launches from before September 2026, whose fee vault is owned by the creator's wallet on chain. The `config` is the short form (`{ preset, markets }`) or the full config; it's validated here and a malformed one is a 400 that says which field is wrong. The message carries a `sets:` line with the strategy in words (fee split, what profits do, take-profit and dip-buy rules, markets) next to its hash. A short form is expanded first, so the words and the hash describe the full strategy it becomes. Needs your PURPS API key in the `X-Api-Key` header; without one the answer is 401 `api_key_required`.",
         "parameters": [
           {
             "name": "mint",
@@ -1362,6 +1422,26 @@
               }
             }
           },
+          "401": {
+            "description": "Every failure carries the same envelope.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Every failure carries the same envelope.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
           "429": {
             "description": "Every failure carries the same envelope.",
             "content": {
@@ -1372,7 +1452,12 @@
               }
             }
           }
-        }
+        },
+        "security": [
+          {
+            "ApiKey": []
+          }
+        ]
       }
     },
     "/coins/{mint}/strategy/submit": {
@@ -1382,7 +1467,7 @@
         ],
         "operationId": "submitStrategy",
         "summary": "Attach the strategy",
-        "description": "Register the strategy against the launch. Send the same `config` prepare received, in the same form; a short form expands the same way both times, so the hash matches. A coin's strategy is set once.",
+        "description": "Register the strategy against the launch. Send the same `config` prepare received, in the same form; a short form expands the same way both times, so the hash matches. A coin's strategy is set once. Needs your PURPS API key in the `X-Api-Key` header; without one the answer is 401 `api_key_required`.",
         "parameters": [
           {
             "name": "mint",
@@ -1510,7 +1595,12 @@
               }
             }
           }
-        }
+        },
+        "security": [
+          {
+            "ApiKey": []
+          }
+        ]
       }
     },
     "/coins/{mint}/authority": {
@@ -1698,7 +1788,7 @@
         ],
         "operationId": "prepareAuthority",
         "summary": "Prepare a change",
-        "description": "Step 1 of a change through creator authority. Say which wallet will sign and what it will do (`kind`: act on a position, change the strategy, ask for authority, or hand the coin on). You get back the exact message to sign plus a `nonce` bound to this coin, this wallet and this exact action. The message is plain English and is the consent: it says what will happen (`does:` or `sets:`) and carries your `why:` note, which holders read on the Changes tab. Sign exactly that string. Nothing is stored or spent here; every check that guards money runs at submit, on the server's own figures. This step only refuses what can never work: the flagship (403), a coin that isn't a purps.co launch or has no strategy yet (404), a frozen coin (423), a request while authority is closed to new coins (403) or already on (409), a malformed action, config or note (400), or a server with signing not set up (503).",
+        "description": "Step 1 of a change through creator authority. Say which wallet will sign and what it will do (`kind`: act on a position, change the strategy, ask for authority, or hand the coin on). You get back the exact message to sign plus a `nonce` bound to this coin, this wallet and this exact action. The message is plain English and is the consent: it says what will happen (`does:` or `sets:`) and carries your `why:` note, which holders read on the Changes tab. Sign exactly that string. Nothing is stored or spent here; every check that guards money runs at submit, on the server's own figures. This step only refuses what can never work: the flagship (403), a coin that isn't a purps.co launch or has no strategy yet (404), a frozen coin (423), a request while authority is closed to new coins (403) or already on (409), a malformed action, config or note (400), or a server with signing not set up (503). Needs your PURPS API key in the `X-Api-Key` header; without one the answer is 401 `api_key_required`.",
         "parameters": [
           {
             "name": "mint",
@@ -1747,6 +1837,16 @@
             }
           },
           "400": {
+            "description": "Every failure carries the same envelope.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
             "description": "Every failure carries the same envelope.",
             "content": {
               "application/json": {
@@ -1816,7 +1916,12 @@
               }
             }
           }
-        }
+        },
+        "security": [
+          {
+            "ApiKey": []
+          }
+        ]
       }
     },
     "/coins/{mint}/authority/submit": {
@@ -1826,7 +1931,7 @@
         ],
         "operationId": "submitAuthority",
         "summary": "Submit the signed change",
-        "description": "Step 2: the same body as prepare, plus `ts`, `nonce` and the wallet's `signature` over the message prepare returned (ed25519 over the UTF-8 bytes, base58). The signer must be the wallet named in prepare: the coin's owner, which is whoever holds its creator rewards, or a platform admin wallet (admins act and change strategy; only the owner can ask for authority or hand the coin on). The nonce only fits the wallet, coin and exact action it was issued for and lasts five minutes; a signature works once. A malformed body is a 400 that names the field, before any signature is looked at. Every money check runs here on the server's own figures, so a change the coin page would refuse is refused here too. An `action` is queued for the engine and answers `queued` with the command id; watch /coins/{mint}/changes for done or failed, and /coins/{mint} for the position. A `strategy` change is applied at once and answers `changed`, the lines that differ. A `request` answers the request's `id` and `status`. A `handover` answers the new `payoutWallet`. Refusals: 401 for a bad signature, a nonce not issued for this wallet and action, or a timestamp older than five minutes; 403 when authority isn't on for the coin; 409 when the coin isn't live, the market already has an action running, nothing changed, or the signature was already used; 422 when a money check refuses it, with the reason; 423 frozen; 429 for the per-day action count or a cooldown still running; the reason says how long.",
+        "description": "Step 2: the same body as prepare, plus `ts`, `nonce` and the wallet's `signature` over the message prepare returned (ed25519 over the UTF-8 bytes, base58). The signer must be the wallet named in prepare: the coin's owner, which is whoever holds its creator rewards, or a platform admin wallet (admins act and change strategy; only the owner can ask for authority or hand the coin on). The nonce only fits the wallet, coin and exact action it was issued for and lasts five minutes; a signature works once. A malformed body is a 400 that names the field, before any signature is looked at. Every money check runs here on the server's own figures, so a change the coin page would refuse is refused here too. An `action` is queued for the engine and answers `queued` with the command id; watch /coins/{mint}/changes for done or failed, and /coins/{mint} for the position. A `strategy` change is applied at once and answers `changed`, the lines that differ. A `request` answers the request's `id` and `status`. A `handover` answers the new `payoutWallet`. Refusals: 401 for a bad signature, a nonce not issued for this wallet and action, or a timestamp older than five minutes; 403 when authority isn't on for the coin; 409 when the coin isn't live, the market already has an action running, nothing changed, or the signature was already used; 422 when a money check refuses it, with the reason; 423 frozen; 429 for the per-day action count or a cooldown still running; the reason says how long. Needs your PURPS API key in the `X-Api-Key` header; without one the answer is 401 `api_key_required`.",
         "parameters": [
           {
             "name": "mint",
@@ -1954,7 +2059,12 @@
               }
             }
           }
-        }
+        },
+        "security": [
+          {
+            "ApiKey": []
+          }
+        ]
       }
     },
     "/transactions/send": {
@@ -1964,7 +2074,7 @@
         ],
         "operationId": "sendTransaction",
         "summary": "Send a signed transaction",
-        "description": "Relay a signed Solana transaction from a launch flow: the launch itself, the swap in front of it, the fee-routing step. Only those shapes are forwarded; anything else is refused. Optional for everything but a purps.co create, which needs the launchpad's memo signature this relay adds; everything else can go through your own node. Waits up to 8 seconds for confirmation. `confirmed: false` means it was sent but not yet seen; poll /transactions/{signature}. A refused transaction is a 400 whose `code` is `expired` (the blockhash aged out: rebuild and sign again) or `rejected`.",
+        "description": "Relay a signed Solana transaction from a launch flow: the launch itself, the swap in front of it, the fee-routing step. Only those shapes are forwarded; anything else is refused. Optional for everything but a purps.co create, which needs the launchpad's memo signature this relay adds; everything else can go through your own node. Waits up to 8 seconds for confirmation. `confirmed: false` means it was sent but not yet seen; poll /transactions/{signature}. A refused transaction is a 400 whose `code` is `expired` (the blockhash aged out: rebuild and sign again) or `rejected`. Needs your PURPS API key in the `X-Api-Key` header; without one the answer is 401 `api_key_required`.",
         "requestBody": {
           "required": true,
           "content": {
@@ -2011,6 +2121,26 @@
               }
             }
           },
+          "401": {
+            "description": "Every failure carries the same envelope.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Every failure carries the same envelope.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
           "429": {
             "description": "Every failure carries the same envelope.",
             "content": {
@@ -2021,7 +2151,12 @@
               }
             }
           }
-        }
+        },
+        "security": [
+          {
+            "ApiKey": []
+          }
+        ]
       }
     },
     "/transactions/{signature}": {
@@ -2113,6 +2248,14 @@
     }
   },
   "components": {
+    "securitySchemes": {
+      "ApiKey": {
+        "type": "apiKey",
+        "in": "header",
+        "name": "X-Api-Key",
+        "description": "Your PURPS API key. Every call that is not a read needs one; reads need none. Missing: a 401 with code `api_key_required`. Not accepted (unknown, paused, expired, or sent from somewhere the key is not set up for): a 401 with code `api_key_rejected`. A key that does not cover the call answers 403 `forbidden`. A key cannot be created through the API: a person asks for one with the form at https://docs.google.com/forms/d/e/1FAIpQLScbowrHTocN0nlKFOWBJF7divEwEVVoceI1fUCIvfK5rSrCtQ/viewform and it is made by hand. Guide: https://docs.purps.co/guides/api-keys."
+      }
+    },
     "schemas": {
       "Error": {
         "type": "object",
@@ -2127,7 +2270,7 @@
           },
           "code": {
             "type": "string",
-            "description": "The fixed word to branch on. `invalid_request` (400) something in the request is wrong; `unauthorized` (401) a signature, timestamp or nonce failed; `forbidden` (403) the wallet may not do this or the feature is closed; `blocked` (403) this address is blocked; `not_found` (404); `conflict` (409) the action does not fit the state; `gone` (410) an old v1 write address; `payload_too_large` (413); `refused` (422) a strategy or money check said no; `frozen` (423) creator authority is frozen; `rate_limited` (429); `expired` (400) a relayed transaction's blockhash aged out, rebuild and sign again; `rejected` (400) the chain refused a relayed transaction; `helius_key_required` (401) this call runs on your own Helius key and none was sent; `helius_key_rejected` (401) Helius refused the key you sent; `internal` (500); `unavailable` (503) something we depend on is down; `paused` (503) the whole API is switched off for a while.",
+            "description": "The fixed word to branch on. `invalid_request` (400) something in the request is wrong; `unauthorized` (401) a signature, timestamp or nonce failed; `forbidden` (403) the wallet may not do this or the feature is closed; `blocked` (403) this address is blocked; `not_found` (404); `conflict` (409) the action does not fit the state; `gone` (410) an old v1 write address; `payload_too_large` (413); `refused` (422) a strategy or money check said no; `frozen` (423) creator authority is frozen; `rate_limited` (429); `expired` (400) a relayed transaction's blockhash aged out, rebuild and sign again; `rejected` (400) the chain refused a relayed transaction; `helius_key_required` (401) this call runs on your own Helius key and none was sent; `helius_key_rejected` (401) Helius refused the key you sent; `api_key_required` (401) a write call came without a PURPS API key; `api_key_rejected` (401) the PURPS API key sent was not accepted; `internal` (500); `unavailable` (503) something we depend on is down; `paused` (503) the whole API is switched off for a while.",
             "enum": [
               "invalid_request",
               "unauthorized",
@@ -2144,6 +2287,8 @@
               "rejected",
               "helius_key_required",
               "helius_key_rejected",
+              "api_key_required",
+              "api_key_rejected",
               "internal",
               "unavailable",
               "paused"

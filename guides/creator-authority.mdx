@@ -5,6 +5,10 @@ description: "Steer a coin you own. Every move signed by your wallet and shown t
 icon: "shield-check"
 ---
 
+<Note>
+  Every `POST` on this page needs your API key in the `X-Api-Key` header. Without one it answers `401 api_key_required`. Reads need no key. See [API keys](/guides/api-keys) for how to ask for one.
+</Note>
+
 Creator authority lets the wallet that owns a purps.co coin act on its positions, change its strategy, or hand the coin on. The owner is whoever holds the coin's creator rewards: the launching wallet until a handover, then whoever it was handed to. That wallet signs every move, and every move goes on the coin's Changes tab with the reason you give.
 
 Money never leaves the coin here. A close or trim either parks the freed margin on the exchange for a re-entry or sends it home through the coin's normal road, where the platform's cut and the creator's share of a realised win are taken as usual. The strategy's split and the holder payouts carry on as before.

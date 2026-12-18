@@ -5,6 +5,10 @@ description: "Send an existing pump.fun coin's creator fees into a strategy."
 icon: "/icons/pumpfun.svg"
 ---
 
+<Note>
+  Every `POST` on this page needs your API key in the `X-Api-Key` header. Without one it answers `401 api_key_required`. Reads need no key. See [API keys](/guides/api-keys) for how to ask for one.
+</Note>
+
 Any pump.fun coin whose on-chain creator you are can have its fees redirected. The fees stop going to your wallet and start going to the coin's PURPS wallet, which runs the strategy you choose.
 
 <Steps>

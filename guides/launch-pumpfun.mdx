@@ -5,6 +5,10 @@ description: "A coin on pump.fun's own curve, with its creator fees wired into a
 icon: "/icons/pumpfun.svg"
 ---
 
+<Note>
+  Every `POST` on this page needs your API key in the `X-Api-Key` header. Without one it answers `401 api_key_required`. Reads need no key. See [API keys](/guides/api-keys) for how to ask for one.
+</Note>
+
 The coin is created on pump.fun with its on-chain creator set to the coin's PURPS wallet, so creator fees go to the strategy from the start. One build call with the strategy in it, two signed transactions, and we register the strategy. No message to sign: the create transaction is the proof. The complete example on the purps.co page works here with the path changed and the fee-routing step added.
 
 <Steps>

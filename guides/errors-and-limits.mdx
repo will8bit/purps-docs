@@ -19,6 +19,8 @@ A `429` from the per-minute limiter and the paused `503` also carry `retryAfterS
 | `unauthorized` | `401` | The signature is invalid, its timestamp is too old, or the nonce wasn't issued for this wallet and action. | no |
 | `helius_key_required` | `401` | This call reads Solana on your own Helius key and none was sent. Add `X-Helius-Key`. | no |
 | `helius_key_rejected` | `401` | Helius refused the key you sent as `X-Helius-Key`. | no |
+| `api_key_required` | `401` | A write call (anything that isn't a `GET`) came without a PURPS API key. Add `X-Api-Key`; see [API keys](/guides/api-keys) for how to ask for one. Retrying without a key never works. | no |
+| `api_key_rejected` | `401` | The PURPS API key wasn't accepted: unknown, paused, expired, or sent from somewhere it isn't set up for. | no |
 | `forbidden` | `403` | The wallet can't do this yet, or the feature isn't open. | no |
 | `blocked` | `403` | This address is blocked, by us or for 24 hours by the limiter. See [Rate limits](#rate-limits). | no |
 | `not_found` | `404` | The coin or launch doesn't exist. | no |
@@ -94,4 +96,4 @@ Reading data never gets you blocked, however many errors or `429`s you collect; 
 
 ## Need more?
 
-If the limits get in your way, message Will on X at [@will8bit](https://x.com/will8bit) with what you're building and the address you call from. We raise the limit on that address, usually the same day. No key, no form.
+If the limits get in your way, message Will on X at [@will8bit](https://x.com/will8bit) with what you're building and the address you call from. We raise the limit on that address, usually the same day. If you hold an [API key](/guides/api-keys), its limits are set on the key itself and count for the key as a whole, whatever address you call from.

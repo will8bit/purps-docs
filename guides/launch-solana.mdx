@@ -5,6 +5,10 @@ description: "A coin on purps.co's Meteora curve, paired with SOL or any listed 
 icon: "/icons/purps.svg"
 ---
 
+<Note>
+  Every `POST` on this page needs your API key in the `X-Api-Key` header. Without one it answers `401 api_key_required`. Reads need no key. See [API keys](/guides/api-keys) for how to ask for one.
+</Note>
+
 A purps.co coin trades on a Meteora bonding curve until it raises the equivalent of 85 SOL, then graduates to a pool. We claim its creator fees for you and split each claim the way you choose with `feePreset`:
 
 | Preset | Where creator fees go |
@@ -124,7 +128,7 @@ const creator = Keypair.fromSecretKey(Uint8Array.from(JSON.parse(fs.readFileSync
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
 async function call(path, body) {
-  const headers = { "x-helius-key": process.env.HELIUS_API_KEY, ...(body ? { "content-type": "application/json" } : {}) };
+  const headers = { "x-helius-key": process.env.HELIUS_API_KEY, ...(body ? { "content-type": "application/json", "x-api-key": process.env.PURPS_API_KEY } : {}) };
   const res = await fetch(API + path, { method: body ? "POST" : "GET", headers, body: body ? JSON.stringify(body) : undefined });
   const json = await res.json();
   if (!json.ok) throw new Error(`${path}: ${json.error}`);
